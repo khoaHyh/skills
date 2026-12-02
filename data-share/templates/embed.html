@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{PAGE_TITLE}}</title>
+    <style>
+      :root {
+        --bg: {{BG}};
+        --fg: {{FG}};
+        --fg-soft: {{FG_SOFT}};
+        --muted: {{MUTED}};
+        --dot-color: {{DOT_COLOR}};
+        --rule: {{RULE}};
+        --track: {{TRACK}};
+        --bar-muted: {{BAR_MUTED}};
+        --bar-stub: {{BAR_STUB}};
+        --hero-color: {{HERO_COLOR}};
+        --accent: {{ACCENT}};
+        --accent-text: {{ACCENT_TEXT}};
+        --accent-ink: {{ACCENT_INK}};
+        --accent-ink-muted: {{ACCENT_INK_MUTED}};
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      .ds-embed-shell {
+        width: 100%;
+        max-width: {{MAX_WIDTH}}px;
+        aspect-ratio: {{ASPECT_RATIO}};
+        container-type: inline-size;
+        background-color: var(--bg);
+        background-image: radial-gradient(circle, var(--dot-color) 1.25px, transparent 1.25px);
+        background-size: 14px 14px;
+        color: var(--fg);
+        overflow: hidden;
+      }
+
+      .ds-embed-card {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(18px, 5.4cqi, 58px);
+        gap: clamp(14px, 3.4cqi, 40px);
+      }
+
+      .ds-embed-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+
+      .ds-embed-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: clamp(8px, 1.5cqi, 16px);
+      }
+
+      .ds-embed-logo {
+        height: {{EMBED_LOGO_HEIGHT}};
+        width: auto;
+        max-width: 45cqi;
+        display: block;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .ds-embed-wordmark {
+        font-size: clamp(12px, 2.8cqi, 28px);
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--fg);
+        line-height: 1;
+      }
+
+      .ds-embed-main {
+        flex: 1 1 auto;
+        display: {{EMBED_MAIN_DISPLAY}};
+        grid-template-columns: {{EMBED_MAIN_COLS}};
+        flex-direction: column;
+        justify-content: center;
+        align-content: center;
+        align-items: {{EMBED_MAIN_ALIGN}};
+        gap: clamp(12px, 3.2cqi, 44px);
+        min-height: 0;
+      }
+
+      .ds-embed-hero-col {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(6px, 1.5cqi, 18px);
+        min-width: 0;
+      }
+
+      .ds-embed-kicker {
+        font-size: clamp(10px, 2.3cqi, 22px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .ds-embed-hero-num {
+        display: inline-flex;
+        align-items: baseline;
+        font-size: clamp(36px, {{EMBED_HERO_CQI}}cqi, 160px);
+        font-weight: 400;
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+        color: var(--hero-color);
+        white-space: nowrap;
+      }
+
+      .ds-embed-unit.is-word-unit {
+        font-size: 0.46em;
+        letter-spacing: -0.02em;
+        margin-left: 0.22em;
+      }
+
+      .ds-embed-hero-title {
+        font-size: clamp(18px, 4.4cqi, 48px);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: var(--fg);
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+
+      .ds-embed-sentence {
+        font-size: clamp(11px, 2.5cqi, 24px);
+        font-weight: 400;
+        line-height: 1.38;
+        color: var(--fg-soft);
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+
+      .ds-embed-substats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: clamp(6px, 1.2cqi, 14px) clamp(12px, 2.2cqi, 24px);
+      }
+
+      .ds-embed-substat {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25em 0.5em;
+        font-size: clamp(10px, 2.2cqi, 20px);
+        color: var(--muted);
+      }
+
+      .ds-embed-substat-val {
+        color: var(--fg);
+        font-weight: 700;
+      }
+
+      .ds-embed-data-col {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 2.4cqi, 26px);
+        min-width: 0;
+        width: 100%;
+      }
+
+      .ds-embed-sec-label {
+        font-size: clamp(10px, 2.1cqi, 20px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .ds-embed-deltas {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(8px, 1.8cqi, 18px);
+        width: 100%;
+      }
+
+      .ds-embed-delta-row {
+        display: grid;
+        grid-template-columns: clamp(22px, 4.2cqi, 44px) 1fr;
+        align-items: start;
+        gap: clamp(6px, 1.3cqi, 14px);
+      }
+
+      .ds-embed-rank {
+        font-size: clamp(10px, 2.2cqi, 20px);
+        color: var(--muted);
+        line-height: 1.3;
+      }
+
+      .ds-embed-delta-body {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(4px, 0.8cqi, 8px);
+        min-width: 0;
+      }
+
+      .ds-embed-delta-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: clamp(6px, 1.2cqi, 12px);
+      }
+
+      .ds-embed-delta-label {
+        font-size: clamp(11px, 2.3cqi, 22px);
+        font-weight: 700;
+        color: var(--fg);
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+
+      .ds-embed-delta-vals {
+        display: inline-flex;
+        align-items: baseline;
+        gap: clamp(4px, 0.8cqi, 10px);
+        font-size: clamp(10px, 2.2cqi, 21px);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .ds-embed-muted {
+        color: var(--muted);
+      }
+
+      .ds-embed-better {
+        color: var(--accent-text);
+        font-weight: 700;
+      }
+
+      .ds-embed-single-track {
+        position: relative;
+        width: 100%;
+        height: clamp(8px, 1.45cqi, 16px);
+        background: var(--bar-muted);
+        border-radius: 0;
+        overflow: hidden;
+      }
+
+      .ds-embed-single-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        background: var(--accent);
+      }
+
+      .ds-embed-single-tick {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--bg);
+        transform: translateX(-50%);
+        z-index: 2;
+      }
+
+      /* Columns delta variant */
+      .ds-embed-cols-grid {
+        display: grid;
+        grid-template-columns: repeat({{DELTA_COL_COUNT}}, minmax(0, 1fr));
+        gap: clamp(8px, 1.8cqi, 20px);
+        width: 100%;
+        align-items: end;
+      }
+
+      .ds-embed-col-group {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(6px, 1cqi, 10px);
+        min-width: 0;
+      }
+
+      .ds-embed-col-plot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+        gap: clamp(4px, 0.8cqi, 10px);
+        height: clamp(72px, 16cqi, 180px);
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .ds-embed-col-bar-wrap {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .ds-embed-col-val {
+        font-size: clamp(9px, 1.9cqi, 18px);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .ds-embed-col-val.is-better {
+        color: var(--accent-text);
+        font-weight: 700;
+      }
+
+      .ds-embed-col-area {
+        position: relative;
+        width: 100%;
+        flex: 1 1 auto;
+        display: flex;
+        align-items: flex-end;
+      }
+
+      .ds-embed-col-fill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bar-muted);
+      }
+
+      .ds-embed-col-fill.is-better {
+        background: var(--accent);
+      }
+
+      .ds-embed-col-label {
+        font-size: clamp(10px, 2cqi, 19px);
+        font-weight: 700;
+        color: var(--fg);
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+
+      .ds-embed-col-vals {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 6px;
+        font-size: clamp(9px, 1.85cqi, 18px);
+        line-height: 1.2;
+      }
+
+      /* Numbered list rows */
+      .ds-embed-list {
+        display: grid;
+        grid-template-columns: {{EMBED_LIST_COLS}};
+        gap: clamp(6px, 1.3cqi, 14px) clamp(12px, 2cqi, 24px);
+        width: 100%;
+      }
+
+      .ds-embed-list-row {
+        display: grid;
+        grid-template-columns: clamp(22px, 4.2cqi, 44px) 1fr;
+        align-items: stretch;
+        gap: clamp(6px, 1.2cqi, 12px);
+        min-width: 0;
+      }
+
+      .ds-embed-list-num {
+        display: flex;
+        align-items: flex-start;
+        padding-top: clamp(5px, 1.1cqi, 12px);
+        font-size: clamp(10px, 2.2cqi, 20px);
+        color: var(--muted);
+        line-height: 1.25;
+      }
+
+      .ds-embed-list-cell {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        gap: clamp(8px, 1.4cqi, 14px);
+        padding: 0;
+        overflow: hidden;
+        min-width: 0;
+      }
+
+      .ds-embed-list-cell.is-lead {
+        align-items: center;
+        gap: 0;
+        padding: clamp(5px, 1.1cqi, 12px) clamp(8px, 1.6cqi, 18px);
+        background: var(--accent);
+      }
+
+      .ds-embed-list-stub {
+        width: clamp(3px, 0.45cqi, 4px);
+        flex: 0 0 clamp(3px, 0.45cqi, 4px);
+        background: var(--bar-stub);
+      }
+
+      .ds-embed-list-copy {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        justify-content: center;
+        gap: clamp(2px, 0.45cqi, 5px);
+        width: 100%;
+        padding: clamp(5px, 1.1cqi, 12px) 0;
+        min-width: 0;
+      }
+
+      .ds-embed-list-cell.is-lead .ds-embed-list-copy {
+        padding: 0;
+      }
+
+      .ds-embed-list-text {
+        display: block;
+        font-size: clamp(11px, 2.3cqi, 22px);
+        font-weight: 700;
+        color: var(--fg);
+        line-height: 1.25;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+        min-width: 0;
+      }
+
+      .ds-embed-list-detail {
+        display: block;
+        font-size: clamp(10px, 2cqi, 19px);
+        color: var(--muted);
+        line-height: 1.28;
+        overflow-wrap: break-word;
+      }
+
+      .ds-embed-list-cell.is-lead .ds-embed-list-text {
+        color: var(--accent-ink);
+      }
+
+      .ds-embed-list-cell.is-lead .ds-embed-list-detail {
+        color: var(--accent-ink-muted);
+        font-weight: 700;
+      }
+
+      .ds-embed-footer {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: clamp(8px, 1.8cqi, 18px);
+        border-top: 1px solid var(--rule);
+      }
+
+      .ds-embed-footer-left {
+        font-size: clamp(10px, 2.2cqi, 21px);
+        font-weight: 700;
+        color: var(--fg);
+      }
+
+      .ds-embed-footer-right {
+        font-size: clamp(10px, 2.2cqi, 21px);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <article class="ds-embed-shell" aria-label="{{ARIA_LABEL}}">
+      <div class="ds-embed-card">
+        {{HEADER_HTML}}
+
+        <div class="ds-embed-main">
+          <div class="ds-embed-hero-col">
+{{HERO_HTML}}
+          </div>
+
+          <div class="ds-embed-data-col">
+{{DATA_HTML}}
+          </div>
+        </div>
+
+        {{FOOTER_HTML}}
+      </div>
+    </article>
+  </body>
+</html>

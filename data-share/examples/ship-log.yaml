@@ -1,0 +1,46 @@
+name: bramble-q4-wins
+kicker: "Q4 RELEASE · SHIP LOG"
+title: "Five upgrades in Bramble 3.0"
+subtitle: "Highlights from 142 merged pull requests over 60 days"
+style: light
+accent: "#19D3C5"
+slides:
+  - type: list
+    kicker: "TOP SHIPPED FEATURES · 60 DAYS"
+    title: "Five upgrades in Bramble 3.0"
+    subtitle: "Highlights from 142 merged pull requests"
+    items:
+      - label: "Parallel graph scheduler"
+        detail: "3.2x faster"
+      - label: "Zero-config lockfile diff"
+        detail: "v3 CLI"
+      - label: "Streaming JSON diagnostics"
+        detail: "12 ms p99"
+      - label: "Offline cache snapshots"
+        detail: "air-gapped"
+      - label: "Built-in watch mode"
+        detail: "48 ms reload"
+
+  - type: delta
+    layout: columns
+    kicker: "FOOTPRINT · V2 VS V3"
+    title: "Smaller and faster"
+    rows:
+      - label: "Binary size"
+        before: "48 MB"
+        after: "19 MB"
+        before_value: 48
+        after_value: 19
+        better: lower
+      - label: "Cold start"
+        before: "310 ms"
+        after: "74 ms"
+        before_value: 310
+        after_value: 74
+        better: lower
+      - label: "Coverage"
+        before: "78%"
+        after: "93%"
+        before_value: 78
+        after_value: 93
+        better: higher
