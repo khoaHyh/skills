@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Computa Please
 
 Follow `ground-rules` for scope, authority, proof, and coordination. This skill owns builder procedure, not universal policy.
-For named work items or multi-session work, load `work-ledger` first; its Decisions and Authority are accepted context. It owns ledger format, reconciliation, and phase-boundary handoffs.
+Load `work-ledger` explicitly in `computa` and `computa-sol` (as in `conducta`) only when acting on tracked work (named work items, PRs, incidents, ongoing multi-session work, or actual handoffs)—do not rely on hook auto-attachment, and do not load it for casual one-off questions or read-only helpers. When loaded, its Decisions and Authority are accepted context, and it owns ledger format, reconciliation, guarded commits/pushes, and phase-boundary handoffs.
 Before writes, establish the task-owned checkout through `worktrees` and repository rules; preserve unrelated work and stage only task-owned changes. A clear implementation request needs no separate interview or spec.
 Follow the harness's external-service/access rules; use computer use for UI-only work or verification. This Mac's compute placement is owned by `local-compute`.
 
@@ -20,7 +20,6 @@ When implementing a provided design (Figma, Paper), load `build-design`.
 | --- | --- |
 | Unsettled product behavior | `feature-grill`; one decision needs only a direct question. |
 | Web UI and interactions | `emil-design-eng`; preserve the design system and dependencies. |
-| Visual or timing changes needing human judgment | `record-verification` before implementation; never default recordings. |
 | Mobile web/PWA touch, viewport, scroll, safe area | `mobile-native`. |
 | React Native/Expo motion, gestures, transitions, haptics | `animate-expo`. |
 | Animation opportunities / naming a described effect | `find-animation-opportunities` / `animation-vocabulary`. |
@@ -61,6 +60,5 @@ After opening a PR, checkpoint its owning ledger item if dirty. The lane capture
 
 Finish proof and the PR body, mark your PR ready where the lane is enabled, then go idle; never poll reviews or CI. The lane wakes the owning builder for assigned review or CI fixes; stay out while Neon owns the attempt. Fix assigned findings, verify affected proof, reply and resolve authorized threads, push additively, then stop. Only the lane requests AI review.
 Merges go only through the lane: non-sensitive merge-ready PRs ship automatically; sensitive PRs follow conducta's exact-head approval flow. Builders neither merge nor enqueue by hand. Repos without the lane enabled retain their review/readiness authority and stop at authorized handoff.
-Only for visual or timing changes a human must judge, use `record-verification` and link the media in the authorized PR or item; distinguish browser/emulation proof from real-hardware checks.
 Inspect the complete final diff against the agreed outcome. On lane-enabled repos, the lane owns exact-head readiness and shipping. Never restart, reactivate or run a retired merge queue. If shipping looks stuck, report it to the conductor.
 Elsewhere, before reporting a PR delivered, run [`scripts/pr-ready-check <pr>`](scripts/pr-ready-check), fix every FAIL, explain WARNs, and stop at handoff. Missing required proof or authority is a blocker, not delivered work.

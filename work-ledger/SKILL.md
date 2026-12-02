@@ -1,11 +1,13 @@
 ---
 name: work-ledger
-description: Read and update the explicitly selected personal or work ledger for work that spans sessions. Use when a task names a work item (a tracker key such as TASK-123, a PR such as owner/repo#123, or "work item <key>"), when picking up, handing off, or delegating multi-session work, or when a phase ends.
+description: Read and update the explicitly selected personal or work ledger when acting on tracked work (named items such as TASK-123 or owner/repo#123, PRs, incidents, ongoing multi-session work, handoffs, or phase ends). Load explicitly in conducta, computa, and computa-sol only when acting on tracked work; do not load for casual one-off questions or read-only helpers.
 ---
 
 # Work ledger
 
 The ledger is the single source of truth for a work item between sessions: its outcome, decisions, authority, live state, evidence, open questions, and next action. A session's transcript is scratch; the ledger is what the next session inherits.
+
+Load `work-ledger` explicitly in `conducta`, `computa`, and `computa-sol` only when acting on tracked work (PRs, incidents, named items, ongoing multi-session work, or actual handoffs)—do not rely on hook auto-attachment, and do not load it for casual one-off questions or read-only helpers.
 
 ## 0. Resolve the destination
 
@@ -31,7 +33,7 @@ For initial setup/migration, see `~/.config/opencode/scripts/ledger.README.md`.
 
 ## 1. Find the item
 
-The `work-ledger` plugin attaches matching items from the verified selection to prompts that mention one of their `keys`. Otherwise search: `rg -il '<key>' "$LEDGER/items"`.
+A prompt hook may attach a matching item from the verified selection when a prompt mentions one of its `keys`, without auto-attaching this skill; otherwise search: `rg -il '<key>' "$LEDGER/items"`.
 
 Create an item from `_template.md` when the work is PR-bound, an incident, or likely to outlive this session, and none exists. List every identifier that should find it in `keys`. One-session questions need no item.
 

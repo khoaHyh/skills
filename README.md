@@ -14,7 +14,6 @@ My collection of markdown files and scripts that I give to agents to hopefully d
 - **review-remediation**: Resolve a frozen set of PR feedback with evidence-backed root-cause fixes and version-matched research where needed.
 - **observability-logging**: Add the least production telemetry needed using structured logs, OpenTelemetry spans/events, bounded metrics, safe fields, and exact-once error recording.
 - **computa-please**: Deliver the accepted outcome with minimum durable scope, proportionate proof, and authorized completion.
-- **record-verification**: Record an honest before/after UI walkthrough with checks, then cut it into a review video that reads at PR size: evidence framed and marked, captions under the footage, every speed-up, cut and freeze labelled against the original take's clock.
 - **blast-radius**: Find what a change could break beyond its diff and prove the one fact it's safe because of by running real code. Adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
 - **merge-risk**: Grade a PR's merge risk on five verdicts (alignment, impact, verification, rollback cost, error detection), or render a self-contained HTML triage report for a batch of 1–10 PRs ranked by risk, with what changed, design, trade-offs, blast radius and what to look at first. Adapted from Warp's merge-risk skill (MIT), credited to Matt Pocock's `pr` skill.
 - **impact-report**: Measure whether a shipped change moved a metric against a same-day baseline and a control, then render before/after chart PNGs and post them to Slack.
