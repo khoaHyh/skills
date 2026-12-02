@@ -1,6 +1,6 @@
 ---
 name: conducta
-description: Run Khoa's engineering program from one thread: coordinate tracked work, dispatch workers, check proof and review coverage, and report status.
+description: "Run Khoa's engineering program from one thread: coordinate tracked work, dispatch workers, check proof and review coverage, and report status."
 disable-model-invocation: true
 ---
 
