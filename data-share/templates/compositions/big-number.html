@@ -394,6 +394,7 @@
       var duration = {{DURATION}};
       var hasExit = {{HAS_EXIT}};
       var cfg = {{CONFIG_JSON}};
+      var timing = {{TIMING_JSON}};
 
       var bodyEl = document.getElementById(id + "-body");
       var mainEl = document.getElementById(id + "-main");
@@ -441,20 +442,16 @@
 
       fitToBox();
 
-      var FPS = 30;
-      var COUNT_START_BASE = 0.1;
-      var COUNT_BASE = 1.32;
-      var BARS_END_BASE = cfg.rows.length > 0 ? 1.72 : 1.44;
-      var OUT_BASE = hasExit ? 0.16 : 0;
-      var minHold = 1.2;
-      var targetHold = duration >= 1.95 ? minHold : duration * 0.45;
-      var availForBuild = Math.max(0.55, duration - OUT_BASE - targetHold);
-      var scale = availForBuild < BARS_END_BASE ? Math.max(0.35, availForBuild / BARS_END_BASE) : 1;
+      var clock = timing.clock;
+      var FPS = clock.fps;
+      var COUNT_START_BASE = clock.countStart;
+      var COUNT_BASE = clock.countDur;
+      var scale = timing.scale;
 
       var COUNT_START = COUNT_START_BASE * scale;
       var COUNT = COUNT_BASE * scale;
-      var OUT = hasExit ? Math.min(OUT_BASE, duration * 0.1) : 0;
-      var OUT_START = Math.max(BARS_END_BASE * scale + 0.1, duration - OUT);
+      var OUT = timing.outDuration;
+      var OUT_START = timing.outStart;
 
       var safeDecimals = Math.max(0, Math.min(20, cfg.decimals || 0));
       var formatter = new Intl.NumberFormat("en-US", {
@@ -522,7 +519,7 @@
         var rowEl = document.getElementById(row.rowId);
         var fillEl = document.getElementById(row.fillId);
         var tickEl = row.tickId ? document.getElementById(row.tickId) : null;
-        var at = (0.66 + idx * 0.16) * scale;
+        var at = (clock.rowStart + idx * clock.rowStagger) * scale;
         if (rowEl) {
           tl.fromTo(
             rowEl,
@@ -535,8 +532,8 @@
           tl.fromTo(
             fillEl,
             { scaleX: 0 },
-            { scaleX: row.ratio, duration: 0.68 * scale, ease: "power3.out" },
-            at + 0.08 * scale,
+            { scaleX: row.ratio, duration: clock.fillDur * scale, ease: "power3.out" },
+            at + clock.fillOffset * scale,
           );
         }
         if (tickEl) {
@@ -554,12 +551,12 @@
         tl.fromTo(
           deltaBadge,
           { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.3 * scale, ease: "power3.out" },
-          1.25 * scale,
+          { opacity: 1, y: 0, duration: clock.badgeDur * scale, ease: "power3.out" },
+          clock.badgeStart * scale,
         );
       }
 
-      if (hasExit && OUT > 0.02) {
+      if (hasExit && OUT > 0.02 && OUT_START < duration) {
         tl.fromTo(
           mainEl,
           { opacity: 1, y: 0 },

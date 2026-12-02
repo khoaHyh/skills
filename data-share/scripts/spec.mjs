@@ -37,12 +37,48 @@ export const SIZES = {
 export const VALID_STYLES = ["dark", "light"];
 export const VALID_FORMATS = ["mp4", "gif", "png", "embed"];
 export const VALID_QUALITIES = ["draft", "looks", "delivery"];
-export const AUTO_DURATION_CAP = 15;
+export const AUTO_DURATION_CAP = 60;
+export const WORDS_PER_SECOND = 3.3;
 export const MIN_SETTLED_HOLD = 1.2;
+export const MAX_SETTLED_HOLD = 8;
+export const SHORT_SLIDE_NATURAL_HOLD = 1.6;
+export const MIN_HOLD_OVERRIDE = 0.5;
+export const MAX_HOLD_OVERRIDE = 30;
 export const FPS = 30;
 export const INTRO_NATURAL_DURATION = 0.8;
 export const INTRO_MIN_DURATION = 0.6;
 export const SUMMARY_MIN_DURATION = 1.85;
+const SLIDE_EXIT_BASE = 0.16;
+export const SLIDE_CLOCK = {
+  "big-number": {
+    fps: FPS,
+    countStart: 0.1,
+    countDur: 1.32,
+    rowStart: 0.66,
+    rowStagger: 0.16,
+    fillOffset: 0.08,
+    fillDur: 0.68,
+    badgeStart: 1.25,
+    badgeDur: 0.3,
+  },
+  delta: {
+    start: 0.16,
+    staggerCap: 0.16,
+    staggerSpan: 0.52,
+    columnsFillOffset: 0.14,
+    rankedFillOffset: 0.08,
+    barDur: 0.68,
+  },
+  list: {
+    start: 0.16,
+    staggerCap: 0.13,
+    staggerSpan: 0.56,
+    leadOffset: 0.04,
+    leadDur: 0.58,
+    rowOffset: 0.06,
+    rowDur: 0.4,
+  },
+};
 export const DEFAULT_LOGO_HEIGHT = 40;
 export const LOGO_MIME_TYPES = {
   ".svg": "image/svg+xml",
@@ -429,11 +465,248 @@ export function computeSingleTrackBar(beforeValue, afterValue) {
 }
 
 /**
+ * Counts visible prose words in a string (tokens containing at least one Unicode letter or digit).
+ */
+export function countWords(text) {
+  if (typeof text !== "string") return 0;
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const token of tokens) {
+    if (/[\p{L}\p{N}]/u.test(token)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function countCustomLabelWords(value, defaultLabel) {
+  if (typeof value !== "string") return 0;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === defaultLabel) return 0;
+  return countWords(trimmed);
+}
+
+function formatDeltaValueText(value, unit = "") {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const suffix = typeof unit === "string" ? unit : "";
+    return `${formatNumeric(value)}${suffix}`;
+  }
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * Counts slide-visible prose words (title, slide-specific kicker/subtitle, labels,
+ * custom big-number before/after labels, delta row labels and display values,
+ * list items/details, and list stat label), excluding repeated chrome.
+ * When `layout` is provided, favors fields visible in that layout; when omitted,
+ * uses a layout-independent upper bound so validation stays independent of CLI layout.
+ */
+export function countSlideWords(slide, layout = null) {
+  if (!slide || typeof slide !== "object") return 0;
+
+  if (slide.type === "big-number") {
+    const headingWords = countWords(slide.kicker || slide.title || "");
+    const labelText = typeof slide.label === "string" ? slide.label.trim() : "";
+    const subtitleText = typeof slide.subtitle === "string" ? slide.subtitle.trim() : "";
+    const labelWords = countWords(labelText);
+    const subtitleWords = countWords(subtitleText);
+    const hasBefore = typeof slide.before === "number" && Number.isFinite(slide.before);
+    const beforeLabelWords = hasBefore ? countCustomLabelWords(slide.before_label, "before") : 0;
+    const afterLabelWords = countCustomLabelWords(slide.after_label, "now");
+
+    const plainWords = (labelText ? labelWords : subtitleWords) + beforeLabelWords;
+    const pairWords =
+      (subtitleText ? subtitleWords : labelWords) + beforeLabelWords + afterLabelWords;
+    const barsSentenceWords = subtitleText ? subtitleWords : labelWords;
+    const barsHeadWords = hasBefore
+      ? beforeLabelWords + afterLabelWords
+      : afterLabelWords > 0
+        ? afterLabelWords
+        : subtitleText
+          ? labelWords
+          : 0;
+    const barsWords = barsSentenceWords + barsHeadWords;
+
+    if (layout === "plain") return headingWords + plainWords;
+    if (layout === "pair") return headingWords + pairWords;
+    if (layout === "bars") return headingWords + barsWords;
+    return headingWords + Math.max(plainWords, pairWords, barsWords);
+  }
+
+  if (slide.type === "delta") {
+    const titleText =
+      typeof slide.title === "string" && slide.title.trim() ? slide.title : "Before & after";
+    let total =
+      countWords(slide.kicker || "") +
+      countWords(titleText) +
+      countWords(slide.subtitle || "");
+    if (Array.isArray(slide.rows)) {
+      for (const row of slide.rows) {
+        total +=
+          countWords(row?.label || "") +
+          countWords(formatDeltaValueText(row?.before, row?.unit)) +
+          countWords(formatDeltaValueText(row?.after, row?.unit));
+      }
+    }
+    return total;
+  }
+
+  if (slide.type === "list") {
+    let total = 0;
+    if (slide.stat) {
+      total += countWords(slide.stat.label || "");
+      total += countWords(slide.kicker || slide.title || "");
+    } else {
+      const titleText =
+        typeof slide.title === "string" && slide.title.trim() ? slide.title : "Highlights";
+      total +=
+        countWords(slide.kicker || "") +
+        countWords(titleText) +
+        countWords(slide.subtitle || "");
+    }
+    if (Array.isArray(slide.items)) {
+      for (const item of slide.items) {
+        if (typeof item === "string") {
+          total += countWords(item);
+        } else if (item && typeof item === "object") {
+          total += countWords(item.label || "") + countWords(item.detail || "");
+        }
+      }
+    }
+    return total;
+  }
+
+  return 0;
+}
+
+/**
+ * Estimates settled reading hold (seconds) from visible slide prose at ~3.3 words/sec,
+ * clamped to [MIN_SETTLED_HOLD, MAX_SETTLED_HOLD].
+ */
+export function estimateSlideReadingHold(slide, layout = null) {
+  const words = countSlideWords(slide, layout);
+  const raw = words / WORDS_PER_SECOND;
+  const clamped = Math.max(MIN_SETTLED_HOLD, Math.min(MAX_SETTLED_HOLD, raw));
+  return Number(clamped.toFixed(3));
+}
+
+/**
+ * Returns the target minimum settled hold for a slide (explicit `hold:` override if set,
+ * otherwise the content-aware reading hold estimate).
+ */
+export function resolveSlideTargetHold(slide, layout = null) {
+  if (typeof slide?.hold === "number" && Number.isFinite(slide.hold)) {
+    return Number(slide.hold.toFixed(3));
+  }
+  return estimateSlideReadingHold(slide, layout);
+}
+
+function resolveSlideNaturalHold(slide, layout = null) {
+  if (typeof slide?.hold === "number" && Number.isFinite(slide.hold)) {
+    return Number(slide.hold.toFixed(3));
+  }
+  return Math.max(SHORT_SLIDE_NATURAL_HOLD, estimateSlideReadingHold(slide, layout));
+}
+
+/**
+ * Returns the unscaled build completion time (seconds) matching the owning slide composition template.
+ */
+export function computeSceneInBase(type, layout, data) {
+  if (type === "big-number") {
+    const c = SLIDE_CLOCK["big-number"];
+    const countEnd = c.countStart + c.countDur;
+    if (layout === "plain") {
+      return Number(countEnd.toFixed(6));
+    }
+    const rowCount = layout === "pair" ? 2 : 1;
+    const lastRowFillEnd =
+      c.rowStart + (rowCount - 1) * c.rowStagger + c.fillOffset + c.fillDur;
+    const hasDeltaBadge = Boolean(formatPercentDelta(data?.before, data?.after));
+    const badgeEnd = hasDeltaBadge ? c.badgeStart + c.badgeDur : 0;
+    return Number(Math.max(countEnd, lastRowFillEnd, badgeEnd).toFixed(6));
+  }
+  if (type === "delta") {
+    const c = SLIDE_CLOCK.delta;
+    const n = Array.isArray(data?.rows) ? data.rows.length : 1;
+    if (n <= 0) return 0.28;
+    const rowStagger = n > 1 ? Math.min(c.staggerCap, c.staggerSpan / (n - 1)) : 0;
+    const lastRowStart = c.start + rowStagger * (n - 1);
+    const fillOffset = layout === "columns" ? c.columnsFillOffset : c.rankedFillOffset;
+    return Number((lastRowStart + fillOffset + c.barDur).toFixed(6));
+  }
+  if (type === "list") {
+    const c = SLIDE_CLOCK.list;
+    const n = Array.isArray(data?.items) ? data.items.length : 1;
+    if (n <= 0) return 0.36;
+    const stagger = n > 1 ? Math.min(c.staggerCap, c.staggerSpan / (n - 1)) : 0;
+    const lastRowStart = c.start + stagger * (n - 1);
+    if (layout === "grid") {
+      return Number((lastRowStart + c.leadOffset + c.leadDur).toFixed(6));
+    }
+    const lastRowEnd = lastRowStart + c.rowOffset + c.rowDur;
+    if (data?.ranked === true) {
+      const firstLeadEnd = c.start + c.leadOffset + c.leadDur;
+      return Number(Math.max(firstLeadEnd, lastRowEnd).toFixed(6));
+    }
+    return Number(lastRowEnd.toFixed(6));
+  }
+  return 0;
+}
+
+/**
+ * Single source of truth for slide build/exit/settled-hold timing shared by the render plan
+ * and generated HyperFrames GSAP slide composition templates.
+ */
+export function resolveSceneTiming(scene) {
+  const clock = SLIDE_CLOCK[scene?.type];
+  if (!clock) return null;
+
+  const duration = Number(scene.duration ?? 0);
+  const hasExit = !scene.isLast;
+  const inBase = computeSceneInBase(scene.type, scene.layout, scene.data);
+  const rawOut = hasExit ? Math.min(SLIDE_EXIT_BASE, duration * 0.1) : 0;
+  const hasEffectiveExit = hasExit && rawOut > 0.02;
+  const outDuration = hasEffectiveExit ? Number(rawOut.toFixed(3)) : 0;
+  const desiredHold =
+    typeof scene.targetHold === "number" && Number.isFinite(scene.targetHold)
+      ? scene.targetHold
+      : resolveSlideTargetHold(scene.data, scene.layout);
+  const minBuildFloor = Math.max(0.55, inBase * 0.35);
+  const availForBuild = Math.max(minBuildFloor, duration - outDuration - desiredHold);
+  const rawScale = availForBuild < inBase ? Math.max(0.35, availForBuild / inBase) : 1;
+  const scale = Number(rawScale.toFixed(6));
+  const buildEnd = Number((inBase * scale).toFixed(3));
+  const outStart = hasEffectiveExit
+    ? Number(Math.min(duration, Math.max(buildEnd + 0.1, duration - outDuration)).toFixed(3))
+    : duration;
+  const settledHold = Number(Math.max(0, outStart - buildEnd).toFixed(3));
+
+  return {
+    inBase: Number(inBase.toFixed(3)),
+    scale,
+    buildEnd,
+    outDuration,
+    outStart,
+    settledHold,
+    clock,
+  };
+}
+
+/**
  * Returns the global timestamp (in seconds) where a slide scene is fully settled
  * and before any exit transition starts.
  */
 export function computeSlideSettledTime(scene) {
-  const outDur = scene.isLast ? 0 : Math.min(0.16, scene.duration * 0.1);
+  const timing = scene.timing ?? resolveSceneTiming(scene);
+  if (timing) {
+    const midpoint = timing.buildEnd + timing.settledHold * 0.5;
+    const preferred = timing.outStart - 0.15;
+    const localOffset = Math.max(midpoint, preferred);
+    const maxSafe = Math.max(0, scene.duration - 0.05);
+    const clampedLocal = Math.min(maxSafe, Math.max(0, localOffset));
+    return Number((scene.start + clampedLocal).toFixed(3));
+  }
+  const outDur = scene.isLast ? 0 : Math.min(SLIDE_EXIT_BASE, scene.duration * 0.1);
   const margin = scene.isLast ? 0.15 : outDur + 0.15;
   const localOffset = Math.max(scene.duration * 0.5, scene.duration - margin);
   const clampedLocal = Math.min(Math.max(0, scene.duration - 0.05), localOffset);
@@ -786,6 +1059,22 @@ export function validateSpec(raw, options = {}) {
       }
 
       const type = slide.type;
+      let slideHold = null;
+      if (slide.hold !== undefined && slide.hold !== null) {
+        if (
+          typeof slide.hold !== "number" ||
+          !Number.isFinite(slide.hold) ||
+          slide.hold < MIN_HOLD_OVERRIDE ||
+          slide.hold > MAX_HOLD_OVERRIDE
+        ) {
+          errors.push(
+            `${prefix}.hold: expected a finite number between ${MIN_HOLD_OVERRIDE} and ${MAX_HOLD_OVERRIDE} seconds, got ${JSON.stringify(slide.hold)}`,
+          );
+        } else {
+          slideHold = Number(slide.hold.toFixed(3));
+        }
+      }
+
       let slideLayout = null;
       if (slide.layout !== undefined && slide.layout !== null && slide.layout !== "") {
         const validForType = SLIDE_LAYOUTS[type];
@@ -829,6 +1118,7 @@ export function validateSpec(raw, options = {}) {
         normalizedSlides.push({
           type: "big-number",
           layout: slideLayout,
+          hold: slideHold,
           kicker: typeof slide.kicker === "string" ? slide.kicker.trim() : "",
           title: typeof slide.title === "string" ? slide.title.trim() : "",
           subtitle: typeof slide.subtitle === "string" ? slide.subtitle.trim() : "",
@@ -928,6 +1218,7 @@ export function validateSpec(raw, options = {}) {
         normalizedSlides.push({
           type: "delta",
           layout: slideLayout,
+          hold: slideHold,
           kicker: typeof slide.kicker === "string" ? slide.kicker.trim() : "",
           title:
             typeof slide.title === "string" && slide.title.trim()
@@ -1024,6 +1315,7 @@ export function validateSpec(raw, options = {}) {
         normalizedSlides.push({
           type: "list",
           layout: slideLayout,
+          hold: slideHold,
           ranked,
           stat: normalizedStat,
           kicker: typeof slide.kicker === "string" ? slide.kicker.trim() : "",
@@ -1044,7 +1336,7 @@ export function validateSpec(raw, options = {}) {
     const minDuration = computeMinDuration(normalizedSlides, summary, hasBrand);
     if (duration + 1e-9 < minDuration) {
       errors.push(
-        `duration: ${duration}s is below the minimum ${minDuration}s required for ${normalizedSlides.length} slide(s)${summary ? " + summary" : ""} (${hasBrand ? "intro + " : ""}per-slide build + ${MIN_SETTLED_HOLD}s hold)`,
+        formatMinDurationError(duration, minDuration, normalizedSlides, summary, hasBrand),
       );
     }
   }
@@ -1119,13 +1411,24 @@ export function resolveFormats(formatFlag) {
   return unique;
 }
 
-function slideMinDuration(slideType) {
-  if (slideType === "big-number") return 2.05;
-  return 1.95; // delta, list
+function slideMinDuration(slide, layout = null) {
+  const hold = resolveSlideTargetHold(slide, layout);
+  const baseOverhead = slide?.type === "big-number" ? 0.85 : 0.75;
+  return Number((baseOverhead + hold).toFixed(3));
+}
+
+function formatMinDurationError(duration, minDuration, slides, includeSummary, includeIntro) {
+  const hasHoldOverride = slides.some(
+    (s) => typeof s?.hold === "number" && Number.isFinite(s.hold),
+  );
+  const holdDesc = hasHoldOverride
+    ? "content-adjusted/override settled holds"
+    : "content-adjusted settled holds";
+  return `duration: ${duration}s is below the minimum ${minDuration}s required for ${slides.length} slide(s)${includeSummary ? " + summary" : ""} (${includeIntro ? "intro + " : ""}per-slide build + ${holdDesc})`;
 }
 
 export function computeMinDuration(slides, includeSummary = true, includeIntro = true) {
-  const slideSum = slides.reduce((sum, slide) => sum + slideMinDuration(slide.type), 0);
+  const slideSum = slides.reduce((sum, slide) => sum + slideMinDuration(slide), 0);
   const total =
     (includeIntro ? INTRO_MIN_DURATION : 0) +
     slideSum +
@@ -1166,7 +1469,8 @@ function allocateFrames(rawDurs, totalFrames, minFramesPerScene = null) {
       let trimmed = false;
       for (const item of order) {
         if (assigned <= totalFrames) break;
-        if (floors[item.i] > floorMin) {
+        const minF = minFramesPerScene ? minFramesPerScene[item.i] : floorMin;
+        if (floors[item.i] > minF) {
           floors[item.i] -= 1;
           assigned -= 1;
           trimmed = true;
@@ -1192,6 +1496,8 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
       layout: "intro",
       naturalDur: INTRO_NATURAL_DURATION,
       minDur: INTRO_MIN_DURATION,
+      targetHold: null,
+      words: null,
       fixed: true,
       slideNumber: null,
       data: {
@@ -1206,24 +1512,22 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
     const defaultForType =
       !includeSummary && slide.type === "big-number" ? "plain" : SLIDE_LAYOUTS[slide.type][0];
     const slideLayout = layouts?.perSlide?.[idx] ?? slide.layout ?? defaultForType;
-    let naturalDur;
-    const minDur = slideMinDuration(slide.type);
-    if (slide.type === "big-number") {
-      // ~1.4-1.8s settle (count + optional bar) + >=1.4s hold + 0.16s exit; minDur preserves >=1.2s settled hold
-      naturalDur = slideLayout === "plain" ? 3.2 : 3.4;
-    } else if (slide.type === "delta") {
-      // ~1.45s settle + >=1.5s hold + 0.16s exit; minDur preserves >=1.2s settled hold
-      naturalDur = Number((3.15 + Math.min(0.45, Math.max(0, slide.rows.length - 3) * 0.15)).toFixed(2));
-    } else {
-      // list: ~1.35s settle + >=1.45s hold + 0.16s exit; minDur preserves >=1.2s settled hold
-      naturalDur = Number((3.0 + Math.min(0.4, Math.max(0, slide.items.length - 4) * 0.12)).toFixed(2));
-    }
+    const isLastScene = !includeSummary && idx === spec.slides.length - 1;
+    const words = countSlideWords(slide, slideLayout);
+    const targetHold = resolveSlideTargetHold(slide, slideLayout);
+    const naturalHold = resolveSlideNaturalHold(slide, slideLayout);
+    const inBase = computeSceneInBase(slide.type, slideLayout, slide);
+    const outBase = isLastScene ? 0 : SLIDE_EXIT_BASE;
+    const minDur = slideMinDuration(slide, slideLayout);
+    const naturalDur = Number((inBase + naturalHold + outBase).toFixed(3));
     entries.push({
       id: `slide-${idx + 1}-${slide.type}`,
       type: slide.type,
       layout: slideLayout,
       naturalDur,
       minDur,
+      targetHold,
+      words,
       fixed: false,
       slideNumber: idx + 1,
       data: slide,
@@ -1237,6 +1541,8 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
       layout: layouts?.summary ?? "ranked",
       naturalDur: 2.8,
       minDur: SUMMARY_MIN_DURATION,
+      targetHold: null,
+      words: null,
       fixed: false,
       slideNumber: null,
       data: {
@@ -1252,7 +1558,7 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
 
   if (spec.duration !== null && spec.duration + 1e-9 < minTotal) {
     throw new SpecValidationError(
-      `duration: ${spec.duration}s is below the minimum ${minTotal}s required for ${spec.slides.length} slide(s)${includeSummary ? " + summary" : ""} (${hasIntro ? "intro + " : ""}per-slide build + ${MIN_SETTLED_HOLD}s hold)`,
+      formatMinDurationError(spec.duration, minTotal, spec.slides, includeSummary, hasIntro),
     );
   }
 
@@ -1331,7 +1637,7 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
     const dur = Number((end - start).toFixed(3));
     const isLast = idx === entries.length - 1;
     const isSlideScene = entry.type !== "title-card" && entry.type !== "summary";
-    return {
+    const sceneBase = {
       id: entry.id,
       type: entry.type,
       layout: entry.layout,
@@ -1339,12 +1645,20 @@ export function buildTimelinePlan(spec, layouts = null, summary = spec.summary !
       duration: dur,
       isFirst: idx === 0,
       isLast,
+      words: entry.words,
+      targetHold: entry.targetHold,
       slideIndex:
         isSlideScene && showCounter
           ? `${String(entry.slideNumber).padStart(2, "0")} / ${String(spec.slides.length).padStart(2, "0")}`
           : "",
       data: entry.data,
     };
+    return isSlideScene
+      ? {
+          ...sceneBase,
+          timing: resolveSceneTiming(sceneBase),
+        }
+      : sceneBase;
   });
 
   return {
@@ -1448,6 +1762,15 @@ export function buildRenderPlan(spec, options = {}) {
       layout: sc.layout,
       start: sc.start,
       duration: sc.duration,
+      ...(sc.timing
+        ? {
+            buildDuration: sc.timing.buildEnd,
+            settledHold: sc.timing.settledHold,
+            exitDuration: sc.timing.outDuration,
+          }
+        : {}),
+      ...(sc.words !== null ? { words: sc.words } : {}),
+      ...(sc.targetHold !== null ? { targetHold: sc.targetHold } : {}),
     })),
     outputs,
     _layouts: layouts,

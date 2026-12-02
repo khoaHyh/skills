@@ -249,7 +249,7 @@ describe("palette, shuffle, layouts, and output naming", () => {
     }
   });
 
-  it("caps auto duration at <= 15 s for 4+ slides while keeping duration: as an override", () => {
+  it("bounds auto duration at <= AUTO_DURATION_CAP (60 s) while keeping duration: as an override", () => {
     const velocity = loadExample("team-velocity.yaml");
     const autoPlan = buildRenderPlan(velocity);
     assert.ok(
@@ -259,11 +259,15 @@ describe("palette, shuffle, layouts, and output naming", () => {
     const slideScenes = autoPlan.scenes.filter((sc) => sc.type !== "title-card" && sc.type !== "summary");
     for (const sc of slideScenes) {
       assert.ok(sc.duration >= 1.95, `expected ${sc.id} duration >= 1.95s for >=1.2s settled hold, got ${sc.duration}s`);
+      assert.ok(
+        sc.settledHold >= sc.targetHold,
+        `expected ${sc.id} settledHold ${sc.settledHold}s >= targetHold ${sc.targetHold}s`,
+      );
     }
     const summaryScene = autoPlan.scenes.at(-1);
     assert.ok(summaryScene.duration >= 1.85, `expected summary duration >= 1.85s, got ${summaryScene.duration}s`);
 
-    // 6-slide auto-timed spec also stays <= 15s
+    // 6-slide auto-timed spec also stays <= AUTO_DURATION_CAP
     const sixSlides = validateSpec({
       name: "six-slides-demo",
       slides: [
@@ -276,19 +280,23 @@ describe("palette, shuffle, layouts, and output naming", () => {
       ],
     });
     const sixPlan = buildRenderPlan(sixSlides);
-    assert.ok(sixPlan.duration <= AUTO_DURATION_CAP, `expected 6-slide duration <= 15s, got ${sixPlan.duration}s`);
+    assert.ok(
+      sixPlan.duration <= AUTO_DURATION_CAP,
+      `expected 6-slide duration <= ${AUTO_DURATION_CAP}s, got ${sixPlan.duration}s`,
+    );
     for (const sc of sixPlan.scenes.filter((s) => s.type !== "title-card" && s.type !== "summary")) {
-      assert.ok(sc.duration >= 1.9, `expected compressed slide >= 1.9s, got ${sc.duration}s`);
+      assert.ok(sc.duration >= 1.95, `expected slide >= 1.95s, got ${sc.duration}s`);
+      assert.ok(sc.settledHold >= 1.2, `expected settledHold >= 1.2s, got ${sc.settledHold}s`);
     }
 
-    // Explicit duration: override is honored above 15s
+    // Explicit duration: override is honored exactly
     const overridden = validateSpec({
       ...velocity,
       name: "meridian-override",
-      duration: 22,
+      duration: 25,
     });
     const overridePlan = buildRenderPlan(overridden);
-    assert.equal(overridePlan.duration, 22);
+    assert.equal(overridePlan.duration, 25);
   });
 
   it("counts down on better: lower big-number slides, formats thousands separators, and handles word units", () => {
@@ -483,7 +491,10 @@ describe("card sets, plain hero, list stat header, unranked lists, and single-tr
     assert.equal(plan.header, false);
     assert.equal(plan.counter, false);
     assert.equal(plan.footer, false);
-    assert.ok(plan.duration <= AUTO_DURATION_CAP, `expected 3-slide card-set duration <= 15s, got ${plan.duration}s`);
+    assert.ok(
+      plan.duration <= AUTO_DURATION_CAP,
+      `expected 3-slide card-set duration <= ${AUTO_DURATION_CAP}s, got ${plan.duration}s`,
+    );
     assert.equal(plan.scenes[0].type, "big-number");
     assert.equal(plan.scenes[0].start, 0);
     assert.equal(plan.scenes.some((sc) => sc.type === "title-card"), false);
@@ -945,12 +956,25 @@ describe("review regressions", () => {
     assert.doesNotMatch(embedHtml, /5e-7|2e-7/i);
   });
 
-  it("never overshoots 15 s in auto mode and enforces exact explicit duration with minimum validation", () => {
-    // 1) Nine one-item list slides in auto mode must stay <= 15 s (both summary: true and false)
-    const nineListSlides = Array.from({ length: 9 }, (_, i) => ({
+  it("never overshoots AUTO_DURATION_CAP in auto mode and enforces exact explicit duration with minimum validation", () => {
+    // 1) Nine text-heavy list slides (minTotal > 60 s) must stay <= AUTO_DURATION_CAP (both summary: true and false)
+    const nineDenseListSlides = Array.from({ length: 9 }, (_, i) => ({
       type: "list",
-      title: `Slide ${i + 1}`,
-      items: [`Item ${i + 1}`],
+      title: `Quarterly engineering milestone ${i + 1}`,
+      items: [
+        {
+          label: "Incremental build cache",
+          detail: "Eliminates redundant package rebuilds across monorepo targets",
+        },
+        {
+          label: "Deterministic test sharding",
+          detail: "Balances worker load across parallel CI runners automatically",
+        },
+        {
+          label: "Zero-downtime schema checks",
+          detail: "Validates backward-compatible migrations before merge approval",
+        },
+      ],
     }));
 
     for (const summary of [true, false]) {
@@ -958,7 +982,7 @@ describe("review regressions", () => {
         name: `nine-lists-${summary ? "sum" : "cards"}`,
         brand: "Nine",
         summary,
-        slides: nineListSlides,
+        slides: nineDenseListSlides,
       });
       const plan = buildRenderPlan(spec);
       assert.ok(
@@ -967,22 +991,23 @@ describe("review regressions", () => {
       );
       const sceneSum = Number(plan.scenes.reduce((s, sc) => s + sc.duration, 0).toFixed(3));
       assert.equal(sceneSum, plan.duration);
-      // Intro and slide holds compress proportionally when minTotal > 15s
+      // Intro and slide holds compress proportionally when minTotal > AUTO_DURATION_CAP
       assert.ok(plan.scenes[0].duration > 0 && plan.scenes[0].duration < 0.6);
       // Final total sits on the 30 fps frame grid
       const expectedGrid = Number((Math.round(plan.duration * FPS) / FPS).toFixed(3));
       assert.equal(plan.duration, expectedGrid);
     }
 
-    // Non-frame-aligned auto duration under 15 s rounds down to the 30 fps frame grid
+    // Non-frame-aligned auto duration under AUTO_DURATION_CAP rounds down to the 30 fps frame grid
     const oddNaturalSpec = validateSpec({
       name: "frame-grid-down",
       summary: false,
       slides: [{ type: "list", title: "Five", items: ["1", "2", "3", "4", "5"] }],
     });
-    // naturalTotal = 3.12 s (no brand -> no intro) -> 93.6 frames -> floor = 93 frames = 3.1 s
+    // 6 words -> 1.818s hold + 1.14s build (last slide, no exit) = 2.958s -> 88.74 frames -> floor = 88 frames = 2.933s
     const oddPlan = buildRenderPlan(oddNaturalSpec);
-    assert.equal(oddPlan.duration, Number((Math.floor(3.12 * FPS) / FPS).toFixed(3)));
+    assert.equal(oddPlan.duration, Number((Math.floor(2.958 * FPS) / FPS).toFixed(3)));
+    assert.ok(oddPlan.scenes[0].settledHold >= oddPlan.scenes[0].targetHold);
 
     // 2) Explicit duration below slide minimum fails validation naming `duration` and the minimum
     const threeSlides = [

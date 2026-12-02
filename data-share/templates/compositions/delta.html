@@ -442,6 +442,7 @@
       var hasExit = {{HAS_EXIT}};
       var layoutMode = "{{LAYOUT_MODE}}";
       var rows = {{ROWS_JSON}};
+      var timing = {{TIMING_JSON}};
 
       var bodyEl = document.getElementById(id + "-body");
       var mainEl = document.getElementById(id + "-main");
@@ -475,18 +476,14 @@
       fitToBox();
 
       var n = rows.length;
-      var BUILD_START_BASE = 0.16;
-      var ROW_STAGGER_BASE = n > 1 ? Math.min(0.16, 0.52 / (n - 1)) : 0;
-      var BAR_DUR_BASE = 0.68;
-      var IN_BASE = BUILD_START_BASE + ROW_STAGGER_BASE * Math.max(0, n - 1) + 0.14 + BAR_DUR_BASE;
-      var OUT_BASE = hasExit ? 0.16 : 0;
-      var minHold = 1.2;
-      var targetHold = duration >= 1.95 ? minHold : duration * 0.45;
-      var availForBuild = Math.max(0.55, duration - OUT_BASE - targetHold);
-      var scale = availForBuild < IN_BASE ? Math.max(0.35, availForBuild / IN_BASE) : 1;
+      var clock = timing.clock;
+      var BUILD_START_BASE = clock.start;
+      var ROW_STAGGER_BASE = n > 1 ? Math.min(clock.staggerCap, clock.staggerSpan / (n - 1)) : 0;
+      var BAR_DUR_BASE = clock.barDur;
+      var scale = timing.scale;
 
-      var OUT = hasExit ? Math.min(OUT_BASE, duration * 0.1) : 0;
-      var OUT_START = Math.max(IN_BASE * scale + 0.1, duration - OUT);
+      var OUT = timing.outDuration;
+      var OUT_START = timing.outStart;
 
       var tl = gsap.timeline({ paused: true });
 
@@ -535,7 +532,7 @@
               afterFill,
               { scaleY: 0 },
               { scaleY: row.afterRatio, duration: BAR_DUR_BASE * scale, ease: "power3.out" },
-              at + 0.14 * scale,
+              at + clock.columnsFillOffset * scale,
             );
           }
         } else {
@@ -546,7 +543,7 @@
               fillEl,
               { scaleX: 0 },
               { scaleX: row.fillRatio, duration: BAR_DUR_BASE * scale, ease: "power3.out" },
-              at + 0.08 * scale,
+              at + clock.rankedFillOffset * scale,
             );
           }
           if (tickEl) {
@@ -560,7 +557,7 @@
         }
       });
 
-      if (hasExit && OUT > 0.02) {
+      if (hasExit && OUT > 0.02 && OUT_START < duration) {
         tl.fromTo(
           mainEl,
           { opacity: 1, y: 0 },

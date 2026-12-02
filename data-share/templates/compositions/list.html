@@ -468,6 +468,7 @@
       var layoutMode = "{{LAYOUT_MODE}}";
       var isRanked = {{IS_RANKED}};
       var itemCount = {{ITEM_COUNT}};
+      var timing = {{TIMING_JSON}};
 
       var bodyEl = document.getElementById(id + "-body");
       var mainEl = document.getElementById(id + "-main");
@@ -504,18 +505,14 @@
 
       fitToBox();
 
-      var START_BASE = 0.16;
-      var STAGGER_BASE = itemCount > 1 ? Math.min(0.13, 0.56 / (itemCount - 1)) : 0;
-      var BAR_DUR_BASE = 0.58;
-      var IN_BASE = START_BASE + STAGGER_BASE * Math.max(0, itemCount - 1) + 0.08 + BAR_DUR_BASE;
-      var OUT_BASE = hasExit ? 0.16 : 0;
-      var minHold = 1.2;
-      var targetHold = duration >= 1.95 ? minHold : duration * 0.45;
-      var availForBuild = Math.max(0.55, duration - OUT_BASE - targetHold);
-      var scale = availForBuild < IN_BASE ? Math.max(0.35, availForBuild / IN_BASE) : 1;
+      var clock = timing.clock;
+      var START_BASE = clock.start;
+      var STAGGER_BASE = itemCount > 1 ? Math.min(clock.staggerCap, clock.staggerSpan / (itemCount - 1)) : 0;
+      var BAR_DUR_BASE = clock.leadDur;
+      var scale = timing.scale;
 
-      var OUT = hasExit ? Math.min(OUT_BASE, duration * 0.1) : 0;
-      var OUT_START = Math.max(IN_BASE * scale + 0.1, duration - OUT);
+      var OUT = timing.outDuration;
+      var OUT_START = timing.outStart;
 
       var tl = gsap.timeline({ paused: true });
 
@@ -566,27 +563,27 @@
               fillEl,
               { scaleY: 0 },
               { scaleY: 1, duration: BAR_DUR_BASE * scale, ease: "power3.out" },
-              at + 0.04 * scale,
+              at + clock.leadOffset * scale,
             );
           } else if (isRanked && i === 0) {
             tl.fromTo(
               fillEl,
               { clipPath: "inset(0 100% 0 0)" },
               { clipPath: "inset(0 0% 0 0)", duration: BAR_DUR_BASE * scale, ease: "power3.out" },
-              at + 0.04 * scale,
+              at + clock.leadOffset * scale,
             );
           } else {
             tl.fromTo(
               fillEl,
               { scaleY: 0 },
-              { scaleY: 1, duration: 0.4 * scale, ease: "power3.out" },
-              at + 0.06 * scale,
+              { scaleY: 1, duration: clock.rowDur * scale, ease: "power3.out" },
+              at + clock.rowOffset * scale,
             );
           }
         }
       }
 
-      if (hasExit && OUT > 0.02) {
+      if (hasExit && OUT > 0.02 && OUT_START < duration) {
         tl.fromTo(
           mainEl,
           { opacity: 1, y: 0 },

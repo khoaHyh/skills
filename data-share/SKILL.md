@@ -41,10 +41,11 @@ style: dark                  # dark (default) | light
 accent: "#E85CF0"            # optional hex accent (default #E85CF0; contrast-checked)
 summary: false               # true (default, single summary card) | false (card set; recommended for multi-slide specs)
 layout: default              # optional preset: default | alt | bars | pair | plain | ranked | columns | rows | grid
-duration: 10                 # optional total seconds (3–120; auto-timed <=15 s; explicit must meet slide minimum)
+duration: 10                 # optional total seconds (3–120; auto-timed <=60 s; explicit must meet content-adjusted minimum)
 slides:                      # required non-empty list
   - type: big-number         # hero count (from before to after, or 0 to after)
     layout: plain            # plain (default when summary: false) | bars (default when summary: true) | pair
+    # hold: 2.5              # optional settled hold override in seconds (0.5–30; overrides reading-time estimate)
     label: "Median incremental build time"
     before: 840              # optional numeric baseline (counts down when before > after)
     after: 210               # required finite number
@@ -82,13 +83,13 @@ slides:                      # required non-empty list
 ## 3. Pick templates and layouts
 
 - **Card sets (`summary: false` or `--no-summary`)** — recommended for multi-slide specs so every card has room to breathe:
-  - **Video:** when `brand` is set, a brief ~0.8 s centered brand intro; otherwise opens straight on slide 1. Each slide settles and holds cleanly, ending on the last slide's settled frame (no summary scene). Auto duration never exceeds 15 s.
+  - **Video:** when `brand` is set, a brief ~0.8 s centered brand intro; otherwise opens straight on slide 1. Each slide settles and holds cleanly according to its visible copy, ending on the last slide's settled frame (no summary scene). Auto duration is content-aware and capped at 60 s.
   - **PNG:** one settled PNG per slide, named `<name>-<size>-<style>-<NN>.png` (`01`, `02`, …).
   - **Embed:** `<name>-<size>-<style>.html` renders every card as its own static `<section>` in order.
   - `big-number` slides default to the `plain` layout (centered hero, plain sentence, muted baseline line, generous air).
 - **Single summary card (`summary: true`, default for back-compat):** plays optional brand intro (only when `brand` is set) → each slide → a final `summary` scene combining the hero and data onto one frame; PNG and `embed.html` render that summary view.
 
-**Timing and `duration:`** Auto-timed plans never exceed `15 s`: when slides would push past the cap, intro (if present) and holds compress proportionally and the final total rounds down to the 30 fps frame grid. An explicit `duration:` (3–120 s) is met exactly; if it is below the minimum the slides need (`0.6 s` intro when `brand` is set + per-slide build and `1.2 s` settled hold: `2.05 s` per `big-number`, `1.95 s` per `delta`/`list`, plus `1.85 s` when `summary: true`), validation fails and reports the required minimum.
+**Timing, `hold:`, and `duration:`** Auto-timed plans size each slide's settled reading hold from its slide-visible prose (title, slide-specific kicker/subtitle, labels, custom `big-number` before/after labels, `delta` row labels and display values, `list` items/details, and `list` `stat.label`; repeated brand/counter/footer chrome is not counted) at ~3.3 words/sec, clamped to `1.2–8 s` (keeping ~1.6 s natural settled holds on very short slides so sparse heroes retain familiar ~3–3.4 s pacing). Reading hold is reserved **after** the slide's GSAP build finishes and before its exit transition; `data-share.mjs check` reports each slide scene's `buildDuration`, `settledHold`, `exitDuration`, `words`, and `targetHold` directly from the shared timing resolver used by the slide templates. Set optional per-slide `hold:` (`0.5–30` s) to override a slide's derived settled hold (values below the derived hold shorten the auto plan and minimum; values above lengthen them). Auto totals cap at `60 s` and round down to the `30 fps` frame grid: when natural durations exceed `60 s`, build slack compresses first while preserving content-adjusted holds; if the summed content-adjusted minima themselves exceed `60 s`, auto mode compresses intro and slide holds proportionally to fit inside `60 s` (set an explicit `duration:` up to `120 s` or lower per-slide `hold:` overrides when full reading holds are required). An explicit `duration:` (`3–120` s) is met exactly; if it falls below the summed content-adjusted minima (`0.6 s` intro when `brand` is set + per-slide compressed build/exit overhead of `0.85 s` for `big-number` or `0.75 s` for `delta`/`list` plus each slide's content-adjusted or `hold:` settled hold + `1.85 s` when `summary: true`), validation fails and reports the required minimum.
 
 Horizontal comparison bars (`delta` `ranked`, `big-number` `bars`, and `summary`) use **single-track bars**: one full-width muted grey track representing `max(before_value, after_value)` with an accent fill sized to `after_value / max`. When `after < before`, the short accent fill sits inside the full-width `before` track; when `after > before`, the accent fills the track and a crisp notch marks the `before` value.
 

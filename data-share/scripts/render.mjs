@@ -12,6 +12,7 @@ import {
   formatPercentDelta,
   isAfterBetter,
   resolveBigNumberCount,
+  resolveSceneTiming,
 } from "./spec.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -441,6 +442,8 @@ ${deltaStrip}
     rows: rowsConfig,
   };
 
+  const timing = scene.timing ?? resolveSceneTiming(scene);
+
   return applyTemplate("compositions/big-number.html", {
     COMP_ID: scene.id,
     DURATION: scene.duration,
@@ -479,6 +482,7 @@ ${deltaStrip}
     FOOTER_HTML: renderFooterHtml(spec, "bn"),
     HAS_EXIT: scene.isLast ? "false" : "true",
     CONFIG_JSON: safeJson(config),
+    TIMING_JSON: safeJson(timing),
   });
 }
 
@@ -648,6 +652,7 @@ ${rowsHtml}
     : "";
 
   const barHeight = isWide ? 18 : 16;
+  const timing = scene.timing ?? resolveSceneTiming(scene);
 
   return applyTemplate("compositions/delta.html", {
     COMP_ID: scene.id,
@@ -705,6 +710,7 @@ ${rowsHtml}
     HAS_EXIT: scene.isLast ? "false" : "true",
     LAYOUT_MODE: layoutMode,
     ROWS_JSON: safeJson(rowsData),
+    TIMING_JSON: safeJson(timing),
   });
 }
 
@@ -878,6 +884,8 @@ ${sectionKickerHtml}${itemsListHtml}
             </div>`;
   }
 
+  const timing = scene.timing ?? resolveSceneTiming(scene);
+
   return applyTemplate("compositions/list.html", {
     COMP_ID: scene.id,
     DURATION: scene.duration,
@@ -921,6 +929,7 @@ ${sectionKickerHtml}${itemsListHtml}
     LAYOUT_MODE: layoutMode,
     IS_RANKED: isRanked ? "true" : "false",
     ITEM_COUNT: count,
+    TIMING_JSON: safeJson(timing),
   });
 }
 
