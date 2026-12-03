@@ -100,6 +100,8 @@
           <tr><td><a href="{{TEST_URL}}">{{behavioral test}}</a></td><td>Fails without the fix. Proves {{property}}; would miss {{defect}}.</td></tr>
           <tr><td><a href="{{CI_URL}}">CI at <code>{{SHORT_SHA}}</code></a></td><td>{{green / which suites matter}}</td></tr>
           <tr><td>Sol review</td><td>{{clean, N findings fixed}}</td></tr>
+          <!-- UI PRs only: the walkthrough recording of the changed flow -->
+          <tr><td><a href="{{RECORDING_PATH}}">Recording</a></td><td>{{flow shown, devices}}</td></tr>
           <tr><td>Gaps</td><td>{{unchecked claims, untested paths}}</td></tr>
         </table>
       </section>

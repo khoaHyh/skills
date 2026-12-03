@@ -18,7 +18,7 @@ You are the orchestrator. Workers build; you keep work moving, ship it, and surf
 
 ## Ship
 
-Every PR gets a Sol review on its final head before ready, then `ship-pr`:
+Every PR gets a Sol review on its final head before ready, then `ship-pr`. A PR that changes a screen people use is shown to Khoa first as a short recording of the changed flow (`walkthrough`); wait for his OK before it's marked ready. Backend-only PRs skip this.
 
 - **Low risk** (`ship-pr` exit 0): it merges once CI is green and the Sol review is clean. The merging agent stays on it through deploy and fixes forward on red.
 - **Held as risky** (money, auth, migrations, CI, infra, agent instructions): brief Khoa with `merge-risk` (one page per PR, batched when there are several), ask with the question tool, and wait in chat. On his approval of the exact head, merge with `ship-pr --khoa-approved <sha> --source "question:<session> <date>"`, then watch CI and deploy and fix forward. A moved head voids the approval.

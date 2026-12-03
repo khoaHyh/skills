@@ -41,7 +41,7 @@ Sol review @<head>: clean (N findings fixed).
 
 ## Ship
 
-New PRs start as drafts, with the body from `pr-body` against the final diff. When proof and the Sol review are done, mark the PR ready and run:
+New PRs start as drafts, with the body from `pr-body` against the final diff. A PR that changes a screen people use gets a short recording of the changed flow (`walkthrough`) before ready; hand it to the conductor and mark ready only after Khoa's OK (backend-only PRs skip this). When proof and the Sol review are done, mark the PR ready and run:
 
 ```sh
 python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N

@@ -14,3 +14,4 @@ My collection of markdown files and scripts that I give to agents to hopefully d
 - **work-ledger**: Keep a short note per multi-session work item in `~/dev/ledger` (sourced decisions, authority, state, next) and hand off with a one-line pointer.
 - **motion-film**: Direct a high-energy animated short from real material: a ten-question director's grill, a story mined from the sources, game-feel motion (trauma shake, hit-stop, slams), a beat-synced mix and shutter blur, rendered as code with HyperFrames. Motion rules adapted from [psychopomp](https://github.com/kitlangton/psychopomp) (MIT).
 - **conducta**: Orchestrate from one thread: dispatch Neon builders, keep every PR Sol-reviewed and shipped through `ship-pr`, brief Khoa on risky PRs, and report status on request.
+- **walkthrough**: Film one real user flow across screens with per-beat captions; used for the recording a UI PR shows Khoa before it's marked ready.
