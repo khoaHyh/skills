@@ -11,19 +11,19 @@ Follow `ground-rules` for scope, authority, and proof. This skill owns the build
 ## Build
 
 - Work in a task worktree (`worktrees`); stage only task-owned changes. A clear request needs no interview or spec.
-- Neon builds: hand bounded implementation packets to `agy` through `computa-agy.py` from the checkout root, then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits. The conductor may also write code directly.
+- Neon builds: hand bounded implementation packets to `agy` through `computa-agy.py` from the checkout root, then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits.
 - Fix root causes at their owning layer with evidence. A temporary unblock ships only as its own labeled change linking the real fix.
 - Before building auth, testing, CI, or integration machinery, check the vendor's current documented path with `find-docs`.
 - Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
 - Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
 
-UI work uses `build-design`, `better-interface` and `emil-design-eng`, plus the repo's `web-first-design` when present.
+**Pick skills before building.** Scan every installed skill (your skill list, which covers the personal skills repo and dotfiles) and the repo's own `.agents/skills/`, and use every one that fits the change: for UI, all the design and taste skills that apply; for proof, the repo's matching `verify-*` skill. Neon sees no skills on its own, so pass each chosen installed skill with its own `--skill <name>` on `computa-agy.py` (up to 12), and name each repo skill's `.agents/skills/<name>/SKILL.md` path in the packet for Neon to read and follow.
 
-Route only when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `subtract` (simplify, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
+Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `subtract` (simplify, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
 
 ## Prove
 
-Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR. When the repo has a `verify-*` skill matching the change, follow it for that assertion. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
+Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR, following the repo's matching `verify-*` skill when there is one. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
 
 ## Sol review (once per PR, before ready)
 
@@ -53,8 +53,8 @@ python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
 | --- | --- | --- |
 | 0 `merged` | Merged at the exact head | Follow it through deploy (below). |
 | 3 `wait` | CI pending, branch just updated from main, or main red | Schedule a skulk wake on the PR checks and rerun. |
-| 2 `held` | `risky`, `infra-khoa-merges`, `ci-red`, `no-sol-review`, `conflict`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and `infra-khoa-merges` to the conductor, who briefs Khoa with `merge-risk`. |
+| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and admin-enforced holds to the conductor, who briefs Khoa with `merge-risk`. |
 
-Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. Infrastructure PRs are always Khoa-merged.
+Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. `ship-pr` works in any of Khoa's repos and names the repo; risky paths (including Terraform and IaC) always wait for Khoa's exact-head approval.
 
 **After merge, stay on it.** Watch the merge commit with `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a fix-forward PR with the root-cause fix, ship it with `--fix-main`, and tell the conductor. Report the PR, merge SHA, and deploy result when done. When the change has a measurable before and after (speed, counts, cost, lines), add a `data-share` card to the PR or report.
