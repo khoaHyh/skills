@@ -28,11 +28,13 @@ Fill [templates/brief.html](templates/brief.html), one `<article>` per PR. For a
 
 Leave out risk scores, narrated diffs, and essays on alternatives. Any change that weakens CI, tests, or security controls is blocked, not ready.
 
+**Teach, then quiz (medium or high risk).** Lead the brief by teaching the change: use `blast-radius` for what it could break beyond the diff and the one fact it's safe because of, proved as far as is cheap. After Khoa reads it, run a very short `defend-it` quiz, 2–3 questions on the consequential lines, so he understands the change before he OKs it. Low-risk PRs auto-ship through `ship-pr` and get neither.
+
 Save it to `~/.local/share/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`), run `open <path>`, and tell Khoa the path in one line.
 
 ## Approve, merge, follow through
 
-Ask with the question tool, one question per PR: header `Merge #N`, the exact head in the question, options `Merge (Recommended)` / `Hold` when ready. Wait in chat for the answer; don't relay it anywhere else. If the head moves before you merge, the answer is void: re-brief the change since the approved head and ask again.
+After the quiz, ask with the question tool, one question per PR: header `Merge #N`, the exact head in the question, options `Merge (Recommended)` / `Hold` when ready. Wait in chat for the answer; don't relay it anywhere else. If the head moves before you merge, the answer is void: re-brief the change since the approved head and ask again.
 
 On approval:
 

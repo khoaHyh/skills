@@ -1,0 +1,600 @@
+<!--
+  Adapted from HyperFrames registry block `mk-specs-list.html`
+  (Copyright 2026 HeyGen, Inc., Apache-2.0; see THIRD_PARTY_NOTICES.md).
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--bg, #0b0b0c);
+      background-image: radial-gradient(circle, var(--dot-color, rgba(255, 255, 255, 0.1)) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      color: var(--fg, #fafafa);
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ds-ls-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--pad-y, 56px) var(--pad-x, 68px);
+      gap: 0;
+    }
+
+    .ds-ls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+      margin-bottom: {{HEADER_GAP}}px;
+    }
+
+    .ds-ls-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ds-ls-logo {
+      height: {{LOGO_HEIGHT}}px;
+      width: auto;
+      max-width: 420px;
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .ds-ls-wordmark {
+      font-size: {{WORDMARK_SIZE}}px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg, #fafafa);
+      line-height: 1;
+    }
+
+    .ds-ls-index {
+      font-size: {{INDEX_SIZE}}px;
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .ds-ls-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ds-ls-main {
+      --s: 1;
+      flex: 1 0 auto;
+      display: {{MAIN_DISPLAY}};
+      grid-template-columns: {{MAIN_COLS}};
+      flex-direction: column;
+      justify-content: {{MAIN_JUSTIFY}};
+      align-content: center;
+      align-items: {{MAIN_ALIGN}};
+      row-gap: calc({{MAIN_ROW_GAP}}px * var(--s, 1));
+      column-gap: calc({{MAIN_COL_GAP}}px * var(--s, 1));
+      padding: calc({{MAIN_PAD_Y}}px * var(--s, 1)) 0;
+      width: 100%;
+    }
+
+    .ds-ls-intro-col {
+      display: flex;
+      flex-direction: column;
+      gap: calc(16px * var(--s, 1));
+      min-width: 0;
+    }
+
+    .ds-ls-kicker {
+      font-size: calc({{KICKER_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .ds-ls-kicker.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .ds-ls-count-hero {
+      font-size: calc({{COUNT_HERO_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--hero-color, #e85cf0);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-ls-title {
+      font-size: calc({{TITLE_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--fg, #fafafa);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .ds-ls-subtitle {
+      font-size: calc({{SUBTITLE_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.36;
+      color: var(--fg-soft, #d4d4d8);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    /* Optional stat header block on list slides */
+    .ds-ls-stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: calc(16px * var(--s, 1));
+      min-width: 0;
+    }
+
+    .ds-ls-stat-block.has-divider {
+      padding-bottom: calc(28px * var(--s, 1));
+      border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    }
+
+    .ds-ls-stat-value {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      gap: calc(18px * var(--s, 1));
+      font-size: calc({{STAT_VALUE_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ds-ls-stat-before {
+      color: var(--muted, #b4b4bd);
+      font-weight: 400;
+    }
+
+    .ds-ls-stat-arrow {
+      color: var(--muted, #b4b4bd);
+      font-size: 0.72em;
+    }
+
+    .ds-ls-stat-after {
+      display: inline-flex;
+      align-items: baseline;
+      color: var(--accent-text, #e85cf0);
+      font-weight: 700;
+    }
+
+    .ds-ls-stat-unit.is-word-unit {
+      font-size: 0.62em;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-left: 0.22em;
+    }
+
+    .ds-ls-stat-label {
+      font-size: calc({{STAT_LABEL_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.36;
+      color: var(--fg-soft, #d4d4d8);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .ds-ls-section {
+      flex: {{ROWS_FLEX}};
+      display: flex;
+      flex-direction: column;
+      gap: calc(24px * var(--s, 1));
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ds-ls-section-kicker {
+      font-size: calc({{KICKER_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* List rows layout (rows) */
+    .ds-ls-rows {
+      flex: {{ROWS_FLEX}};
+      display: flex;
+      flex-direction: column;
+      justify-content: {{ROWS_JUSTIFY}};
+      gap: calc({{ROW_GAP}}px * var(--s, 1));
+      padding: calc({{ROWS_PAD_Y}}px * var(--s, 1)) 0;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ds-ls-row {
+      display: grid;
+      grid-template-columns: calc(60px * var(--s, 1)) 1fr;
+      align-items: stretch;
+      gap: calc(18px * var(--s, 1));
+      width: 100%;
+    }
+
+    .ds-ls-num {
+      display: flex;
+      align-items: flex-start;
+      padding-top: calc({{ROW_PAD_Y}}px * var(--s, 1));
+      font-size: calc({{RANK_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.24;
+    }
+
+    .ds-ls-bar-cell {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: calc(20px * var(--s, 1));
+      min-height: calc({{ROW_MIN_H}}px * var(--s, 1));
+      padding: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .ds-ls-bar-cell.is-lead {
+      align-items: center;
+      gap: 0;
+      padding: calc({{ROW_PAD_Y}}px * var(--s, 1)) calc(26px * var(--s, 1));
+      background: var(--accent, #e85cf0);
+    }
+
+    .ds-ls-bar-stub {
+      width: calc(4px * var(--s, 1));
+      flex: 0 0 calc(4px * var(--s, 1));
+      background: var(--bar-stub, #4a4a54);
+      transform-origin: top center;
+    }
+
+    .ds-ls-copy {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      align-items: flex-start;
+      justify-content: center;
+      gap: calc(6px * var(--s, 1));
+      width: 100%;
+      padding: calc({{ROW_PAD_Y}}px * var(--s, 1)) 0;
+      min-width: 0;
+    }
+
+    .ds-ls-bar-cell.is-lead .ds-ls-copy {
+      padding: 0;
+    }
+
+    .ds-ls-label {
+      display: block;
+      font-size: calc({{ITEM_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--fg, #fafafa);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+      min-width: 0;
+    }
+
+    .ds-ls-detail {
+      display: block;
+      font-size: calc({{DETAIL_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--muted, #b4b4bd);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .ds-ls-bar-cell.is-lead .ds-ls-label {
+      color: var(--accent-ink, #0b0b0c);
+    }
+
+    .ds-ls-bar-cell.is-lead .ds-ls-detail {
+      color: var(--accent-ink-muted, #1f1f24);
+      font-weight: 700;
+    }
+
+    /* Two-column grid layout (grid) */
+    .ds-ls-grid {
+      flex: {{ROWS_FLEX}};
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      gap: calc({{GRID_ROW_GAP}}px * var(--s, 1)) calc({{GRID_COL_GAP}}px * var(--s, 1));
+      width: 100%;
+      min-width: 0;
+    }
+
+    .ds-ls-grid-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: calc(10px * var(--s, 1));
+      padding: calc(18px * var(--s, 1)) 0 calc(18px * var(--s, 1)) calc(22px * var(--s, 1));
+      border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+      min-width: 0;
+    }
+
+    .ds-ls-grid-stub {
+      position: absolute;
+      top: calc(18px * var(--s, 1));
+      bottom: calc(18px * var(--s, 1));
+      left: 0;
+      width: calc(4px * var(--s, 1));
+      background: var(--bar-stub, #4a4a54);
+      transform-origin: top center;
+    }
+
+    .ds-ls-grid-item.is-lead .ds-ls-grid-stub {
+      width: calc(10px * var(--s, 1));
+      background: var(--accent, #e85cf0);
+    }
+
+    .ds-ls-grid-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ds-ls-grid-num {
+      font-size: calc({{RANK_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .ds-ls-grid-item.is-lead .ds-ls-grid-num {
+      display: inline-block;
+      padding: 2px 10px;
+      background: var(--accent, #e85cf0);
+      color: var(--accent-ink, #0b0b0c);
+      font-weight: 700;
+    }
+
+    .ds-ls-grid-label {
+      display: block;
+      font-size: calc({{GRID_ITEM_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--fg, #fafafa);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .ds-ls-grid-detail {
+      display: block;
+      font-size: calc({{DETAIL_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--muted, #b4b4bd);
+      overflow-wrap: break-word;
+    }
+
+    .ds-ls-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: {{FOOTER_GAP}}px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    }
+
+    .ds-ls-footer-left {
+      font-size: {{FOOTER_SIZE}}px;
+      font-weight: 700;
+      color: var(--fg, #fafafa);
+      line-height: 1.2;
+    }
+
+    .ds-ls-footer-right {
+      font-size: {{FOOTER_SIZE}}px;
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="{{COMP_ID}}" data-duration="{{DURATION}}" data-fps="30">
+    <div
+      id="{{COMP_ID}}-clip"
+      class="clip"
+      data-start="0"
+      data-duration="{{DURATION}}"
+      data-track-index="0"
+    >
+      <div class="ds-ls-frame">
+        {{HEADER_HTML}}
+
+        <div id="{{COMP_ID}}-body" class="ds-ls-body">
+          <div id="{{COMP_ID}}-main" class="ds-ls-main" data-hold>
+            {{KICKER_TOP_HTML}}
+            {{INTRO_HTML}}
+
+            {{ITEMS_BLOCK_HTML}}
+          </div>
+        </div>
+
+        {{FOOTER_HTML}}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var id = "{{COMP_ID}}";
+      var duration = {{DURATION}};
+      var hasExit = {{HAS_EXIT}};
+      var layoutMode = "{{LAYOUT_MODE}}";
+      var isRanked = {{IS_RANKED}};
+      var itemCount = {{ITEM_COUNT}};
+      var timing = {{TIMING_JSON}};
+
+      var bodyEl = document.getElementById(id + "-body");
+      var mainEl = document.getElementById(id + "-main");
+      var kickerTopEl = document.getElementById(id + "-kicker-top");
+      var introEl = document.getElementById(id + "-intro");
+      var sectionKickerEl = document.getElementById(id + "-section-kicker");
+      var statValEl = introEl ? introEl.querySelector(".ds-ls-stat-value") : null;
+
+      // Fit-to-box safety measurement before building timeline.
+      function fitToBox() {
+        if (!bodyEl || !mainEl) return;
+        var availH = bodyEl.clientHeight;
+        var availW = bodyEl.clientWidth;
+        if (availH <= 0 || availW <= 0) return;
+
+        function fits(s) {
+          mainEl.style.setProperty("--s", String(s));
+          if (mainEl.scrollHeight > availH + 1 || mainEl.scrollWidth > availW + 1) return false;
+          if (statValEl && introEl && statValEl.scrollWidth > introEl.clientWidth + 1) return false;
+          return true;
+        }
+
+        if (!fits(1)) {
+          var lo = 0.6;
+          var hi = 1;
+          for (var step = 0; step < 12; step += 1) {
+            var mid = (lo + hi) / 2;
+            if (fits(mid)) lo = mid;
+            else hi = mid;
+          }
+          mainEl.style.setProperty("--s", String(Math.floor(lo * 1000) / 1000));
+        }
+      }
+
+      fitToBox();
+
+      var clock = timing.clock;
+      var START_BASE = clock.start;
+      var STAGGER_BASE = itemCount > 1 ? Math.min(clock.staggerCap, clock.staggerSpan / (itemCount - 1)) : 0;
+      var BAR_DUR_BASE = clock.leadDur;
+      var scale = timing.scale;
+
+      var OUT = timing.outDuration;
+      var OUT_START = timing.outStart;
+
+      var tl = gsap.timeline({ paused: true });
+
+      if (kickerTopEl) {
+        tl.fromTo(
+          kickerTopEl,
+          { opacity: 0.55, y: 8 },
+          { opacity: 1, y: 0, duration: 0.24 * scale, ease: "power3.out" },
+          0,
+        );
+      }
+
+      if (introEl) {
+        tl.fromTo(
+          introEl,
+          { opacity: 0.55, y: 10 },
+          { opacity: 1, y: 0, duration: 0.28 * scale, ease: "power3.out" },
+          0,
+        );
+      }
+
+      if (sectionKickerEl) {
+        tl.fromTo(
+          sectionKickerEl,
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.24 * scale, ease: "power3.out" },
+          0.12 * scale,
+        );
+      }
+
+      for (var i = 0; i < itemCount; i += 1) {
+        var rowEl = document.getElementById(id + "-item-" + i);
+        var fillEl = document.getElementById(id + "-fill-" + i);
+        var at = (START_BASE + i * STAGGER_BASE) * scale;
+
+        if (rowEl) {
+          tl.fromTo(
+            rowEl,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.34 * scale, ease: "power3.out" },
+            at,
+          );
+        }
+
+        if (fillEl) {
+          if (layoutMode === "grid") {
+            tl.fromTo(
+              fillEl,
+              { scaleY: 0 },
+              { scaleY: 1, duration: BAR_DUR_BASE * scale, ease: "power3.out" },
+              at + clock.leadOffset * scale,
+            );
+          } else if (isRanked && i === 0) {
+            tl.fromTo(
+              fillEl,
+              { clipPath: "inset(0 100% 0 0)" },
+              { clipPath: "inset(0 0% 0 0)", duration: BAR_DUR_BASE * scale, ease: "power3.out" },
+              at + clock.leadOffset * scale,
+            );
+          } else {
+            tl.fromTo(
+              fillEl,
+              { scaleY: 0 },
+              { scaleY: 1, duration: clock.rowDur * scale, ease: "power3.out" },
+              at + clock.rowOffset * scale,
+            );
+          }
+        }
+      }
+
+      if (hasExit && OUT > 0.02 && OUT_START < duration) {
+        tl.fromTo(
+          mainEl,
+          { opacity: 1, y: 0 },
+          { opacity: 0.12, y: -8, duration: OUT, ease: "power3.in", immediateRender: false },
+          OUT_START,
+        );
+      }
+
+      tl.seek(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines[id] = tl;
+    })();
+  </script>
+</template>

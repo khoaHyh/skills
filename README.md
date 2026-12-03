@@ -15,3 +15,6 @@ My collection of markdown files and scripts that I give to agents to hopefully d
 - **motion-film**: Direct a high-energy animated short from real material: a ten-question director's grill, a story mined from the sources, game-feel motion (trauma shake, hit-stop, slams), a beat-synced mix and shutter blur, rendered as code with HyperFrames. Motion rules adapted from [psychopomp](https://github.com/kitlangton/psychopomp) (MIT).
 - **conducta**: Orchestrate from one thread: dispatch Neon builders, keep every PR Sol-reviewed and shipped through `ship-pr`, brief Khoa on risky PRs, and report status on request.
 - **walkthrough**: Film one real user flow across screens with per-beat captions; used for the recording a UI PR shows Khoa before it's marked ready.
+- **blast-radius**: Find what a change could break beyond its diff and prove the one fact it's safe because of by running real code. Adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
+- **defend-it**: Examine the user on a change or document an agent produced before they merge or sign off, so they own it instead of rubber-stamping it. Practices adapted from Addy Osmani's "Critical thinking when agents do the work".
+- **data-share**: Turn a few numbers or a before/after into a crisp share card, short video, GIF or HTML embed for Slack and social.

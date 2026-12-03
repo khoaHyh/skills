@@ -1,0 +1,573 @@
+<!--
+  Adapted from HyperFrames registry items `components/count-up.html` and `mk-progress-stat.html`
+  (Copyright 2026 HeyGen, Inc., Apache-2.0; see THIRD_PARTY_NOTICES.md).
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--bg, #0b0b0c);
+      background-image: radial-gradient(circle, var(--dot-color, rgba(255, 255, 255, 0.1)) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      color: var(--fg, #fafafa);
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ds-bn-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--pad-y, 56px) var(--pad-x, 68px);
+      gap: 0;
+    }
+
+    .ds-bn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-shrink: 0;
+      margin-bottom: {{HEADER_GAP}}px;
+    }
+
+    .ds-bn-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ds-bn-logo {
+      height: {{LOGO_HEIGHT}}px;
+      width: auto;
+      max-width: 420px;
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .ds-bn-wordmark {
+      font-size: {{WORDMARK_SIZE}}px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fg, #fafafa);
+      line-height: 1;
+    }
+
+    .ds-bn-index {
+      font-size: {{INDEX_SIZE}}px;
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .ds-bn-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ds-bn-main {
+      --s: 1;
+      flex: 1 0 auto;
+      display: {{MAIN_DISPLAY}};
+      grid-template-columns: {{MAIN_COLS}};
+      flex-direction: column;
+      justify-content: {{MAIN_JUSTIFY}};
+      align-content: center;
+      align-items: {{MAIN_ALIGN}};
+      gap: calc({{MAIN_GAP}}px * var(--s, 1));
+      padding: calc({{MAIN_PAD_Y}}px * var(--s, 1)) 0;
+      width: 100%;
+    }
+
+    .ds-bn-hero-col {
+      display: flex;
+      flex-direction: column;
+      gap: calc({{HERO_GAP}}px * var(--s, 1));
+      min-width: 0;
+    }
+
+    .ds-bn-kicker {
+      font-size: calc({{KICKER_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .ds-bn-hero-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      transform-origin: left center;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      white-space: nowrap;
+    }
+
+    .ds-bn-num,
+    .ds-bn-affix {
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+      font-size: calc({{NUM_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      color: var(--hero-color, #e85cf0);
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      white-space: nowrap;
+    }
+
+    .ds-bn-affix.is-word-unit {
+      font-size: calc({{NUM_SIZE}}px * 0.46 * var(--s, 1));
+      letter-spacing: -0.02em;
+      margin-left: 0.22em;
+    }
+
+    .ds-bn-sentence {
+      font-size: calc({{SENTENCE_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.36;
+      color: var(--fg-soft, #d4d4d8);
+      overflow-wrap: break-word;
+      text-wrap: balance;
+      max-width: 100%;
+    }
+
+    .ds-bn-baseline {
+      font-size: calc({{BASELINE_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--muted, #b4b4bd);
+      font-variant-numeric: tabular-nums;
+      margin-top: calc(8px * var(--s, 1));
+    }
+
+    .ds-bn-data-col {
+      display: flex;
+      flex-direction: column;
+      gap: calc({{DATA_GAP}}px * var(--s, 1));
+      min-width: 0;
+      width: 100%;
+    }
+
+    /* Single-track horizontal bar layout (bars) */
+    .ds-bn-st-row {
+      display: flex;
+      flex-direction: column;
+      gap: calc(16px * var(--s, 1));
+      width: 100%;
+    }
+
+    .ds-bn-st-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: calc(20px * var(--s, 1));
+      flex-wrap: wrap;
+    }
+
+    .ds-bn-st-label {
+      font-size: calc({{LABEL_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      color: var(--fg, #fafafa);
+      line-height: 1.24;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+
+    .ds-bn-st-vals {
+      display: inline-flex;
+      align-items: baseline;
+      gap: calc(12px * var(--s, 1));
+      font-size: calc({{LABEL_SIZE}}px * var(--s, 1));
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ds-bn-st-muted {
+      color: var(--muted, #b4b4bd);
+      font-weight: 400;
+    }
+
+    .ds-bn-st-accent {
+      color: var(--accent-text, #e85cf0);
+      font-weight: 700;
+    }
+
+    .ds-bn-st-track {
+      position: relative;
+      width: 100%;
+      height: calc({{STACK_BAR_H}}px * var(--s, 1));
+      background: var(--bar-muted, #33333a);
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .ds-bn-st-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent, #e85cf0);
+      transform-origin: left center;
+    }
+
+    .ds-bn-st-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--bg, #0b0b0c);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    /* Before/After pair layout (pair) */
+    .ds-bn-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(36px * var(--s, 1));
+      padding: calc(36px * var(--s, 1)) 0;
+      border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+      border-bottom: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    }
+
+    .ds-bn-pair-col {
+      display: flex;
+      flex-direction: column;
+      gap: calc(18px * var(--s, 1));
+      min-width: 0;
+    }
+
+    .ds-bn-pair-col + .ds-bn-pair-col {
+      padding-left: calc(36px * var(--s, 1));
+      border-left: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    }
+
+    .ds-bn-pair-tag {
+      font-size: calc({{RANK_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.2;
+    }
+
+    .ds-bn-pair-val {
+      font-size: calc({{PAIR_VAL_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--fg, #fafafa);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .ds-bn-pair-val.is-muted {
+      color: var(--muted, #b4b4bd);
+      font-weight: 400;
+    }
+
+    .ds-bn-pair-bar-track {
+      position: relative;
+      width: 100%;
+      height: calc({{PAIR_BAR_H}}px * var(--s, 1));
+      background: var(--track, #1d1d22);
+      overflow: hidden;
+    }
+
+    .ds-bn-pair-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--bar-muted, #33333a);
+      transform-origin: left center;
+    }
+
+    .ds-bn-pair-bar-fill.is-accent {
+      background: var(--accent, #e85cf0);
+    }
+
+    .ds-bn-delta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(20px * var(--s, 1));
+    }
+
+    .ds-bn-delta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: calc(12px * var(--s, 1)) calc(24px * var(--s, 1));
+      background: var(--accent, #e85cf0);
+      color: var(--accent-ink, #0b0b0c);
+      font-size: calc({{DELTA_SIZE}}px * var(--s, 1));
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .ds-bn-delta-note {
+      font-size: calc({{DELTA_SIZE}}px * var(--s, 1));
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.2;
+    }
+
+    .ds-bn-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: {{FOOTER_GAP}}px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule, rgba(255, 255, 255, 0.12));
+    }
+
+    .ds-bn-footer-left {
+      font-size: {{FOOTER_SIZE}}px;
+      font-weight: 700;
+      color: var(--fg, #fafafa);
+      line-height: 1.2;
+    }
+
+    .ds-bn-footer-right {
+      font-size: {{FOOTER_SIZE}}px;
+      font-weight: 400;
+      color: var(--muted, #b4b4bd);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="{{COMP_ID}}" data-duration="{{DURATION}}" data-fps="30">
+    <div
+      id="{{COMP_ID}}-clip"
+      class="clip"
+      data-start="0"
+      data-duration="{{DURATION}}"
+      data-track-index="0"
+    >
+      <div class="ds-bn-frame">
+        {{HEADER_HTML}}
+
+        <div id="{{COMP_ID}}-body" class="ds-bn-body">
+          <div id="{{COMP_ID}}-main" class="ds-bn-main" data-hold>
+            <div id="{{COMP_ID}}-hero-col" class="ds-bn-hero-col">
+              <div id="{{COMP_ID}}-kicker" class="ds-bn-kicker">{{KICKER}}</div>
+              <div id="{{COMP_ID}}-hero" class="ds-bn-hero-wrap">
+                {{PREFIX_HTML}}<span id="{{COMP_ID}}-num" class="ds-bn-num">{{INITIAL_DISPLAY}}</span>{{UNIT_HTML}}
+              </div>
+              <p id="{{COMP_ID}}-sentence" class="ds-bn-sentence">{{SENTENCE}}</p>
+              {{BASELINE_HTML}}
+            </div>
+{{DATA_BLOCK_HTML}}
+          </div>
+        </div>
+
+        {{FOOTER_HTML}}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var id = "{{COMP_ID}}";
+      var duration = {{DURATION}};
+      var hasExit = {{HAS_EXIT}};
+      var cfg = {{CONFIG_JSON}};
+      var timing = {{TIMING_JSON}};
+
+      var bodyEl = document.getElementById(id + "-body");
+      var mainEl = document.getElementById(id + "-main");
+      var heroColEl = document.getElementById(id + "-hero-col");
+      var kickerEl = document.getElementById(id + "-kicker");
+      var heroEl = document.getElementById(id + "-hero");
+      var numEl = document.getElementById(id + "-num");
+      var sentenceEl = document.getElementById(id + "-sentence");
+      var baselineEl = document.getElementById(id + "-baseline");
+
+      // Measure against the widest hero string (start or final) and fit-to-box before building timeline.
+      function fitToBox() {
+        if (!bodyEl || !mainEl) return;
+        var availH = bodyEl.clientHeight;
+        var availW = bodyEl.clientWidth;
+        if (availH <= 0 || availW <= 0) return;
+
+        var savedText = numEl ? numEl.textContent : "";
+        var widestText =
+          cfg.afterFormatted.length >= cfg.startFormatted.length
+            ? cfg.afterFormatted
+            : cfg.startFormatted;
+        if (numEl) numEl.textContent = widestText;
+
+        function fits(s) {
+          mainEl.style.setProperty("--s", String(s));
+          if (mainEl.scrollHeight > availH + 1 || mainEl.scrollWidth > availW + 1) return false;
+          if (heroEl && heroColEl && heroEl.scrollWidth > heroColEl.clientWidth + 1) return false;
+          return true;
+        }
+
+        if (!fits(1)) {
+          var lo = 0.6;
+          var hi = 1;
+          for (var step = 0; step < 12; step += 1) {
+            var mid = (lo + hi) / 2;
+            if (fits(mid)) lo = mid;
+            else hi = mid;
+          }
+          mainEl.style.setProperty("--s", String(Math.floor(lo * 1000) / 1000));
+        }
+
+        if (numEl) numEl.textContent = savedText;
+      }
+
+      fitToBox();
+
+      var clock = timing.clock;
+      var FPS = clock.fps;
+      var COUNT_START_BASE = clock.countStart;
+      var COUNT_BASE = clock.countDur;
+      var scale = timing.scale;
+
+      var COUNT_START = COUNT_START_BASE * scale;
+      var COUNT = COUNT_BASE * scale;
+      var OUT = timing.outDuration;
+      var OUT_START = timing.outStart;
+
+      var safeDecimals = Math.max(0, Math.min(20, cfg.decimals || 0));
+      var formatter = new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: safeDecimals,
+        maximumFractionDigits: safeDecimals,
+      });
+
+      function fmt(v) {
+        if (cfg.decimals > 20) return v.toFixed(Math.min(100, cfg.decimals));
+        if (safeDecimals === 0) return formatter.format(Math.round(v));
+        return formatter.format(Number(v.toFixed(safeDecimals)));
+      }
+
+      var lastFrame = Math.max(1, Math.round(COUNT * FPS));
+      var countEase = gsap.parseEase("power3.out");
+      var frameRows = [];
+      for (var frame = 0; frame <= lastFrame; frame += 1) {
+        if (frame === lastFrame) {
+          frameRows.push(cfg.afterFormatted);
+        } else if (frame === 0) {
+          frameRows.push(cfg.startFormatted);
+        } else {
+          var p = countEase(frame / lastFrame);
+          frameRows.push(fmt(cfg.startValue + (cfg.afterValue - cfg.startValue) * p));
+        }
+      }
+
+      var tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        kickerEl,
+        { opacity: 0.55, y: 8 },
+        { opacity: 1, y: 0, duration: 0.22 * scale, ease: "power3.out" },
+        0,
+      );
+
+      tl.fromTo(
+        heroEl,
+        { opacity: 0.35, y: 12 },
+        { opacity: 1, y: 0, duration: 0.28 * scale, ease: "power3.out" },
+        0.04 * scale,
+      );
+
+      frameRows.forEach(function (row, idx) {
+        tl.set(numEl, { textContent: row }, COUNT_START + COUNT * (idx / lastFrame));
+      });
+
+      tl.fromTo(
+        sentenceEl,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.3 * scale, ease: "power3.out" },
+        0.26 * scale,
+      );
+
+      if (baselineEl) {
+        tl.fromTo(
+          baselineEl,
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.3 * scale, ease: "power3.out" },
+          0.44 * scale,
+        );
+      }
+
+      cfg.rows.forEach(function (row, idx) {
+        var rowEl = document.getElementById(row.rowId);
+        var fillEl = document.getElementById(row.fillId);
+        var tickEl = row.tickId ? document.getElementById(row.tickId) : null;
+        var at = (clock.rowStart + idx * clock.rowStagger) * scale;
+        if (rowEl) {
+          tl.fromTo(
+            rowEl,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.34 * scale, ease: "power3.out" },
+            at,
+          );
+        }
+        if (fillEl) {
+          tl.fromTo(
+            fillEl,
+            { scaleX: 0 },
+            { scaleX: row.ratio, duration: clock.fillDur * scale, ease: "power3.out" },
+            at + clock.fillOffset * scale,
+          );
+        }
+        if (tickEl) {
+          tl.fromTo(
+            tickEl,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.24 * scale, ease: "power2.out" },
+            at + 0.38 * scale,
+          );
+        }
+      });
+
+      var deltaBadge = document.getElementById(id + "-delta");
+      if (deltaBadge) {
+        tl.fromTo(
+          deltaBadge,
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: clock.badgeDur * scale, ease: "power3.out" },
+          clock.badgeStart * scale,
+        );
+      }
+
+      if (hasExit && OUT > 0.02 && OUT_START < duration) {
+        tl.fromTo(
+          mainEl,
+          { opacity: 1, y: 0 },
+          { opacity: 0.12, y: -8, duration: OUT, ease: "power3.in", immediateRender: false },
+          OUT_START,
+        );
+      }
+
+      tl.seek(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines[id] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,49 @@
+name: harbor-delivery-cards
+kicker: "DELIVERY · 12 WEEKS"
+title: "Shipping velocity"
+style: dark
+accent: "#34D399"
+summary: false
+slides:
+  - type: big-number
+    kicker: "SHIPPING CADENCE · 12 WEEKS"
+    label: "Deploys shipped across the platform in the last 12 weeks"
+    before: 49
+    after: 836
+    before_label: "up from"
+    better: higher
+
+  - type: delta
+    kicker: "CYCLE TIME · MEDIAN"
+    title: "Lead time & CI"
+    rows:
+      - label: "PR lead time"
+        before: "6.8 days"
+        after: "5.1h"
+        before_value: 163.2
+        after_value: 5.1
+        better: lower
+      - label: "CI check time"
+        before: "~10 min"
+        after: "~5 min"
+        before_value: 10
+        after_value: 5
+        better: lower
+
+  - type: list
+    kicker: "AUTOMATED GUARDRAILS"
+    stat:
+      before: 174
+      after: 85
+      unit: " lines"
+      label: "Median diff size per merged pull request"
+      better: lower
+    items:
+      - label: "verify:changed"
+        detail: "Runs only tests affected by the branch diff"
+      - label: "ship:canary"
+        detail: "Automated 5% staged production rollout"
+      - label: "check:schema"
+        detail: "Blocks unsafe DDL migrations before merge"
+      - label: "pr:split"
+        detail: "Breaks large changes into stacked reviews"

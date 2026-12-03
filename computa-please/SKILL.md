@@ -17,11 +17,13 @@ Follow `ground-rules` for scope, authority, and proof. This skill owns the build
 - Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
 - Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
 
+UI work uses `build-design`, `better-interface` and `emil-design-eng`, plus the repo's `web-first-design` when present.
+
 Route only when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `subtract` (simplify, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
 
 ## Prove
 
-Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
+Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR. When the repo has a `verify-*` skill matching the change, follow it for that assertion. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
 
 ## Sol review (once per PR, before ready)
 
@@ -55,4 +57,4 @@ python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
 
 Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. Infrastructure PRs are always Khoa-merged.
 
-**After merge, stay on it.** Watch the merge commit with `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a fix-forward PR with the root-cause fix, ship it with `--fix-main`, and tell the conductor. Report the PR, merge SHA, and deploy result when done.
+**After merge, stay on it.** Watch the merge commit with `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a fix-forward PR with the root-cause fix, ship it with `--fix-main`, and tell the conductor. Report the PR, merge SHA, and deploy result when done. When the change has a measurable before and after (speed, counts, cost, lines), add a `data-share` card to the PR or report.

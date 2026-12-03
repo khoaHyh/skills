@@ -1,0 +1,113 @@
+<!--
+  Adapted from HyperFrames registry component `titlecard-calm.html`
+  (Copyright 2026 HeyGen, Inc., Apache-2.0; see THIRD_PARTY_NOTICES.md).
+-->
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--bg, #0b0b0c);
+      background-image: radial-gradient(circle, var(--dot-color, rgba(255, 255, 255, 0.1)) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      color: var(--fg, #fafafa);
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+    }
+
+    .clip {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ds-intro-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--pad-y, 68px) var(--pad-x, 72px);
+    }
+
+    .ds-intro-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: {{LOCKUP_GAP}}px;
+      transform-origin: center center;
+    }
+
+    .ds-intro-logo {
+      height: {{INTRO_LOGO_HEIGHT}}px;
+      width: auto;
+      max-width: {{INTRO_LOGO_MAX_W}}px;
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .ds-intro-wordmark {
+      font-family: var(--font-mono, "JetBrains Mono", monospace);
+      font-size: {{WORDMARK_SIZE}}px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--fg, #fafafa);
+      line-height: 1;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="{{COMP_ID}}" data-duration="{{DURATION}}" data-fps="30">
+    <div
+      id="{{COMP_ID}}-clip"
+      class="clip"
+      data-start="0"
+      data-duration="{{DURATION}}"
+      data-track-index="0"
+    >
+      <div class="ds-intro-frame">
+        <div id="{{COMP_ID}}-lockup" class="ds-intro-lockup">
+          {{BRAND_LOCKUP_HTML}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var id = "{{COMP_ID}}";
+      var duration = {{DURATION}};
+      var hasExit = {{HAS_EXIT}};
+      var lockup = document.getElementById(id + "-lockup");
+
+      var IN_DUR = Math.min(0.28, duration * 0.34);
+      var OUT_DUR = hasExit ? Math.min(0.2, duration * 0.24) : 0;
+      var OUT_START = Math.max(IN_DUR + 0.12, duration - OUT_DUR);
+
+      var tl = gsap.timeline({ paused: true });
+
+      // Frame 0 is intentionally visible so the first frame is never empty.
+      tl.fromTo(
+        lockup,
+        { opacity: 0.92, scale: 0.96 },
+        { opacity: 1, scale: 1, duration: IN_DUR, ease: "power3.out" },
+        0,
+      );
+
+      if (hasExit && OUT_DUR > 0.02) {
+        tl.fromTo(
+          lockup,
+          { opacity: 1, scale: 1 },
+          { opacity: 0, scale: 1.02, duration: OUT_DUR, ease: "power2.in", immediateRender: false },
+          OUT_START,
+        );
+      }
+
+      tl.seek(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines[id] = tl;
+    })();
+  </script>
+</template>
