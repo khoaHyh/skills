@@ -1,6 +1,6 @@
 ---
 name: subtract
-description: Simplify a codebase or selected changes while preserving required behavior.
+description: Simplify a codebase or selected changes while preserving required behavior, or prune a finished implementation or PR back to the minimum durable change for its agreed problem.
 disable-model-invocation: true
 ---
 
@@ -13,6 +13,10 @@ Reduce the concepts, paths, and artifacts needed to preserve required behavior. 
 For an exploratory request, **survey** the named area, or the repository when none is named. Include tracked and untracked content; keep it read-only until the user selects a candidate. An explicit request to simplify a target authorizes **execution**, without a separate candidate-approval round.
 
 For unstaged, staged, uncommitted, or committed changes, use [Change Scopes](references/change-scopes.md) to establish the baseline and protect the index and unrelated work. Keep the scope and baseline in the conversation.
+
+## Prune to Scope
+
+For a finished implementation or PR, start with the problem, not the patch. Recover the agreed outcome and later explicit decisions; treat a plan or PR as evidence, not authority to enlarge it. Classify every changed surface (code, tests, fixtures, docs, config) as essential, necessary support (a named compatibility, security, or data-integrity obligation), extra (adjacent feature, speculative guard, generalized abstraction, broad refactor, a test that mirrors code), or uncertain. Put the burden on additions: what concrete failure of the agreed outcome would removing this cause? Delete extras with their dependent tests and docs; if an uncertain item changes the product contract, ask instead. Finish with the cuts made, why each retained non-obvious addition is necessary, and the verification.
 
 ## Subtraction Judgment
 

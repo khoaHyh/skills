@@ -1,14 +1,14 @@
 # Design
 
-Shared design-arena source of truth across OpenCode and T3. Adapted from pstack's `architect` and `arena` skills ([cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), MIT).
+Design-arena procedure. Adapted from pstack's `architect` and `arena` skills ([cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack), MIT).
 
 ## Tiers
 
 | Decision class | Arena | Writers | Judge |
 | --- | --- | --- | --- |
 | Reversible or cheap | None — choose directly, or prototype when a run can answer the fork | — | — |
-| Standard consequential (architecture, module seam, or pattern) | Yes | Gemini 4 Carbon High, Claude Opus High | GPT 6.2 Sol Max |
-| High-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable High, Gemini 4 Carbon High | GPT 6.2 Astra XHigh |
+| Standard consequential (architecture, module seam, or pattern) | Yes | Two `architect` writers (Claude Opus High) in fresh contexts | GPT 6.2 Sol Max |
+| High-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Astra XHigh |
 
 - **Claude weekly usage cap:** substitute Claude Opus High for Claude Fable High when Claude weekly usage is over about 70%. If there is no reliable same-account 7-day usage reading, the conductor makes and records that judgment in session—do not guess a percentage or require an automated lookup.
 - **Judge independence:** the judge must come from a different model family than both writers.
@@ -76,7 +76,4 @@ During implementation, the same workaround in unrelated places, escape hatches n
 
 ## Routing
 
-Minimal factory mappings for the tiers above:
-
-- **OpenCode:** invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.2-astra#xhigh`. For Gemini 4 Carbon High, OpenCode installations configured with the local read-only adapter run `python3 -I ~/.config/opencode/scripts/arena-carbon.py` with the same sanitized writer brief on stdin. Verify the adapter is available before use. It runs `agy -p` with `gemini-4-carbon-high` and native `agy` login rather than inherited credential variables. Use the JSON `candidate` only when `status` is `success`; if the adapter is missing or blocked, treat Carbon as unavailable.
-- **T3:** map the shared tiers natively through `orchestrator_capabilities` and async `delegate_task` with resolved model and effort.
+Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.2-astra#xhigh`.

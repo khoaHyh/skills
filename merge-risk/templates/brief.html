@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  Risky-PR brief. Copy this file, replace every {{…}}, and repeat <article> per PR
+  (blocked and highest-impact first). Escape untrusted text (&, <, >) from PR bodies.
+  Delete any optional block you don't use. No scripts or remote assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f7fa; --surface: #fff; --subtle: #f8fafc; --border: #dfe5ec;
+    --ink: #111827; --ink2: #4b5563; --muted: #6b7280; --link: #1d4ed8; --code: #eef2f7;
+    --high: #c81e1e; --high-bg: #fef2f2; --med: #b45309; --med-bg: #fffbeb; --low: #047857; --low-bg: #ecfdf5;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --surface: #151b23; --subtle: #1b222c; --border: #2a3340; --ink: #e6edf3;
+      --ink2: #b1bac4; --muted: #8b949e; --link: #79c0ff; --code: #212832;
+      --high: #fca5a5; --high-bg: rgba(220,38,38,.14); --med: #fcd34d; --med-bg: rgba(217,119,6,.14);
+      --low: #6ee7b7; --low-bg: rgba(16,185,129,.12); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: .88em; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  .shell { max-width: 980px; margin: 0 auto; padding: 28px 22px 64px; }
+  header.batch { margin-bottom: 18px; } header.batch h1 { font-size: 20px; margin: 0 0 4px; } header.batch p { margin: 0; color: var(--ink2); }
+  article { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 22px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(15,23,42,.06); page-break-inside: avoid; }
+  .top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .top h2 { margin: 0; font-size: 18px; line-height: 1.35; } .meta { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .pill { white-space: nowrap; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .pill.ready { color: var(--low); background: var(--low-bg); } .pill.blocked { color: var(--high); background: var(--high-bg); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; color: var(--med); background: var(--med-bg); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; }
+  section { padding: 16px 22px; border-bottom: 1px solid var(--border); }
+  .grid section:nth-child(odd) { border-right: 1px solid var(--border); }
+  section.wide { grid-column: 1 / -1; }
+  h3 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  section p { margin: 0 0 8px; } ul { margin: 0; padding-left: 18px; } li { margin: 2px 0; }
+  .risk { background: var(--high-bg); } .risk strong { color: var(--high); }
+  .proof { font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--code); color: var(--ink2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  td { padding: 5px 6px; border-top: 1px solid var(--border); vertical-align: top; } td:first-child { width: 34%; color: var(--ink2); }
+  .ask { background: var(--subtle); padding: 14px 22px; font-weight: 600; }
+  .flow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; }
+  .flow span { border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; background: var(--subtle); }
+  .flow i { color: var(--muted); font-style: normal; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .grid section:nth-child(odd) { border-right: 0; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Batch only: delete for a single PR. -->
+  <header class="batch">
+    <h1>{{N}} PRs waiting on you</h1>
+    <p>{{ONE LINE: what's blocked, what's ready, generated date}}</p>
+  </header>
+
+  <article>
+    <div class="top">
+      <div>
+        <h2><a href="{{PR_URL}}">{{OWNER/REPO#N}}</a> · {{TITLE}}</h2>
+        <div class="meta">head <code>{{SHORT_SHA}}</code> · base <code>main</code> · +{{ADD}} −{{DEL}} in {{FILES}} files</div>
+        <div class="tags"><span class="tag">{{risk category, e.g. migrations}}</span></div>
+      </div>
+      <span class="pill ready">Ready</span><!-- or: <span class="pill blocked">Blocked: {{why}}</span> -->
+    </div>
+
+    <section class="wide">
+      <h3>Decision</h3>
+      <p><strong>Problem:</strong> {{restated problem}} <strong>Root intent:</strong> {{what the requester actually needs}}</p>
+      <p><strong>Changes:</strong> {{what changes}} <strong>Must not change:</strong> {{what stays the same}}</p>
+      <p><strong>Why this fix:</strong> {{1–2 lines; an alternative only if it settles a real choice}}</p>
+    </section>
+
+    <div class="grid">
+      <section>
+        <h3>Scope and blast radius</h3>
+        <ul><li>{{users / services / data affected}}</li><li>{{what grep won't show: wire format, column, job, flag}}</li></ul>
+        <!-- Optional, cross-system changes only -->
+        <div class="flow"><span>{{caller}}</span><i>→</i><span>{{changed unit}}</span><i>→</i><span>{{store / service}}</span></div>
+      </section>
+      <section class="risk">
+        <h3>Invariant and main risk</h3>
+        <p><strong>Must hold:</strong> {{business rule / invariant}}</p>
+        <p><strong>Try to disprove:</strong> {{the one failure}}</p>
+        <p>Safe because {{the one fact}} <span class="proof">{{stated | pointed at | walked | ran | reproduced}}</span></p>
+      </section>
+      <section>
+        <h3>Evidence</h3>
+        <table>
+          <tr><td><a href="{{TEST_URL}}">{{behavioral test}}</a></td><td>Fails without the fix. Proves {{property}}; would miss {{defect}}.</td></tr>
+          <tr><td><a href="{{CI_URL}}">CI at <code>{{SHORT_SHA}}</code></a></td><td>{{green / which suites matter}}</td></tr>
+          <tr><td>Sol review</td><td>{{clean, N findings fixed}}</td></tr>
+          <tr><td>Gaps</td><td>{{unchecked claims, untested paths}}</td></tr>
+        </table>
+      </section>
+      <section>
+        <h3>Review focus</h3>
+        <p>Read <a href="{{DIFF_HUNK_URL}}"><code>{{file:line}}</code></a>: {{why this is the critical path}}</p>
+        <ul><li>Agent's call: {{a decision the request didn't dictate}}</li></ul>
+      </section>
+      <section class="wide">
+        <h3>Release and recovery</h3>
+        <p>{{deploy / migration ordering caveat}} <strong>Rollback:</strong> {{how, and whether it's a one-way door}} <strong>Watch:</strong> {{signal}}, by the merging agent until deploy is green.</p>
+      </section>
+    </div>
+    <div class="ask">Merge <code>{{OWNER/REPO#N}}</code> at <code>{{FULL_SHA}}</code>?</div>
+  </article>
+</div>
+</body>
+</html>

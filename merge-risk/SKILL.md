@@ -1,86 +1,43 @@
 ---
 name: "merge-risk"
-description: "Use when assessing the risk of merging a PR or generating an HTML batch merge-risk report for 1–10 PRs"
+description: "Use when a PR is held as risky (money, auth, migrations, CI, infra, agent instructions) or when Khoa asks how risky a PR or batch of PRs is: write a one-page visual brief per PR he can approve from, then merge on his exact-head answer."
 metadata:
   credits:
     skill: pr
     author: Matt Pocock
     url: "https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md"
 ---
-Output format:
 
+# Merge risk
+
+A risky PR merges only on Khoa's exact-head approval. Your job is to make that decision fast and well-founded: one page per PR that he can read in two minutes and that tells him what to try to disprove. A fluent page that sounds right is worthless; every claim on it is either proven, pointed at, or marked unchecked.
+
+## Build the brief
+
+Read the PR body, the full diff, the linked issue or ledger item, and the code it touches (callers, the transaction or job it runs in, the data it writes). If you built the change, have a fresh `explore` read the diff and the request and write the restatement and the invariant without seeing your summary, then reconcile.
+
+Fill [templates/brief.html](templates/brief.html), one `<article>` per PR. For a batch, one file: blocked and highest-impact PRs first, still one decision per PR. Sections:
+
+1. **Decision.** In your own words: the problem, the root intent behind the request, what changes, and what must not change. Why this fix in one or two lines; name an alternative only when it settles a real choice.
+2. **Scope and blast radius.** Affected users, services, and data, including what grep won't show (wire formats, DB columns, jobs, flags, other repos). Add one small flow diagram (inline SVG or an ordered list of boxes) only for cross-system changes.
+3. **Invariant and main risk.** The business rule or invariant the change must keep, and the one failure a reviewer should try to disprove. Find the one fact the change is safe because of and say how far you proved it: *stated*, *pointed at* (`file:line`), *walked* (the bad case can't be reached), *ran* (a script or test calls the real code), or *reproduced* in the running app. Mark anything weaker as unproven.
+4. **Evidence.** The exact head SHA, the behavioral test that matters (it must fail without the fix), the exact-head CI run, any real-path check, and the Sol review. For each check, one line on what it proves and one defect it would still miss. Name the gaps. Evidence is proportional to the change's effect, not its size. A recording only when visual, interactive, or cross-screen behavior is the claim; never by default for backend changes.
+5. **Review focus.** The single critical path or diff hunk to read, as a link. List decisions the agent made that the request didn't dictate (defaults, scope cuts, error paths) and any PR-body claim still unchecked.
+6. **Release and recovery.** Deploy or migration caveats and ordering, the rollback (and whether it's a one-way door), the signal that would show it broke, and who watches it (you, after merge).
+7. **Status.** Ready or blocked, and the exact question: "Merge `OWNER/REPO#N` at `<sha>`?"
+
+Leave out risk scores, narrated diffs, and essays on alternatives. Any change that weakens CI, tests, or security controls is blocked, not ready.
+
+Save it to `~/.local/share/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`), run `open <path>`, and tell Khoa the path in one line.
+
+## Approve, merge, follow through
+
+Ask with the question tool, one question per PR: header `Merge #N`, the exact head in the question, options `Merge (Recommended)` / `Hold` when ready. Wait in chat for the answer; don't relay it anywhere else. If the head moves before you merge, the answer is void: re-brief the change since the approved head and ask again.
+
+On approval:
+
+```sh
+python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N --khoa-approved <sha> --source "question:<session id> <date>"
 ```
-**Merge risk: <low-medium-high>**
 
-**<category>:** <verdict>
-<list gaps that increase risk. Use bullets, keep succinct. Include links to relevant files as needed>
-
-<...list all categories>
-```
-
-These are the **categories** and **verdicts** that affect risk, with descriptions of what "low risk" means:
-
-- **Alignment (poor ⚠️ / decent 👀 / good ✅):** Code aligns with the description and source issue, when present. Behavior assumptions and drive-bys must be documented.
-- **Impact (large ⚠️ / medium 👀 / small ✅):** Scope is contained and away from sensitive code paths.
-  - Consider blast radius: potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.
-  - Sensitive areas carry outsized risk regardless of diff size: auth, permissions, payments, PII, secrets, data migrations, dependency bumps, and infra or config changes. Flag any that are touched, and call out anything that widens access, weakens validation, or logs sensitive data.
-- **Verification (poor ⚠️ / decent 👀 / good ✅):** Behavior is verified, where applicable.
-  - Changes to the user experience **need** end-to-end proof as screenshots or recordings. Changes that could meaningfully affect performance **need** profiling. Prefer before-and-after evidence to standalone proof. When this coverage is lacking, it's a failure.
-  - Edge cases must be tested, or documented when they aren't; review the code closely and link the user to relevant code when only documentation is present.
-- **Rollback cost (high ⚠️ / medium 👀 / low ✅):** The code is reversible once merged. Consider one-way vs. two-way doors. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
-- **Error detection (poor ⚠️ / decent 👀 / good ✅ / N/A ✅):** If applicable, critical flows should be monitored; If this breaks in production, someone should find out before users report it. Look for swallowed errors or fallbacks that hide breakage.
-
-Generate a risk score for merging this PR on a scale of low - medium - high.
-
-Verdicts:
-
-- ⚠️ = 3
-- 👀 = 2
-- ✅ = 1
-
-Weights:
-
-- Impact = 2x
-- Verification = 2x
-- Rollback cost = 1.5x
-- Error detection = 1x
-- Alignment = 1x
-
-Score = Σ(score × weight) / Σ(weights).
-
-- low: < 1.5
-- medium: 1.5 – < 2.25
-- high: ≥ 2.25
-
-Keep the numerical score and its calculations internal; do not include them in the output.
-
-## HTML report (batch of 1–10 PRs)
-
-Use this mode when a reviewer needs to triage a batch of 1–10 PRs before shipping and wants a single self-contained offline HTML report.
-
-### Workflow
-
-1. **Gather read-only PR facts:**
-   ```bash
-   node <skill-dir>/scripts/report.mjs gather <pr...> [--repo owner/name] --out <facts.json>
-   ```
-   Pass PR numbers (with `--repo` or inside a checked-out repo) or full GitHub PR URLs. The script fetches metadata, closing issues, CI checks, and heuristic file `signals` via read-only `gh` calls. Treat `signals` as hints to inspect, never as verdicts.
-2. **Inspect the actual changes and context:**
-   Read `<facts.json>`, each PR's diff (`gh pr diff <number> --repo <owner/name>`), PR body, linked issues, and any local work-item or notes the user points to.
-3. **Assess each PR using the rubric above:**
-   - Score every category with the exact rubric words (`alignment` / `verification` / `errorDetection`: `poor|decent|good`, plus `n/a` for `errorDetection`; `impact`: `large|medium|small`; `rollback`: `high|medium|low`).
-   - **Trade-offs & options considered:** only report what the PR, linked issue, or user-provided notes actually state. Never invent alternatives or rationale—if none are documented, leave `options` empty and record the gap under `unknowns`.
-   - **Impact & blast radius:** look past the diff to callers, contracts, persisted data, config, and runtime timing. When a high-risk PR needs a code-proven safety check rather than a written estimate, use the `blast-radius` skill for that deep dive instead of speculating.
-4. **Write the assessment JSON:**
-   Include optional batch fields (`title`, `repo`, `generatedAt`, `notes`) and `prs[]` entries with:
-   - `number`, `summary` (1–3 sentences), optional `repo`, `url`, `title`, `why`, `architecture`, `impact`
-   - `lookFirst`: `[{ what, ref, why }]` (file path or `file:line`)
-   - `verdicts`: `{ alignment, impact, verification, rollback, errorDetection }`, each `{ verdict, gaps: [...] }`
-   - `tradeoffs: [...]`, `options: [{ option, verdict }]`, `blastRadius: [...]`, `unknowns: [...]`, `sources: [{ label, url }]`
-5. **Render the HTML report:**
-   ```bash
-   node <skill-dir>/scripts/report.mjs render <assessment.json> --facts <facts.json> --out <report.html>
-   ```
-   The output location is the user's choice—always pass `--out <path>` (or redirect stdout) rather than assuming a fixed directory. The renderer validates the schema, ranks PRs high→low risk internally (without printing numeric scores), escapes all untrusted text, and outputs one zero-network HTML file.
-6. **Hand back the report:**
-   Share the rendered HTML file path and a brief summary of the highest-risk PRs and unknowns (still keeping internal numeric scores out of the summary).
+`ship-pr` records the approval as a PR comment, keeps every other gate (Sol review, main health, freshness, green exact-head checks), and merges with `--match-head-commit`. Exit 3 means wait (schedule a skulk wake and rerun); exit 2 means held, so report why. After `merged`, watch the merge commit's CI and deploy until green (`ship-pr.py watch OWNER/REPO <merge-sha>` on a skulk wake) and fix forward on red with a `--fix-main` PR.

@@ -1,64 +1,58 @@
 ---
 name: computa-please
-description: Builder procedure for scoped implementation, proportionate proof, and authorized handoff.
+description: Builder procedure: deliver the accepted outcome with the smallest durable change, a Sol review, proportionate proof, and a ship-pr merge followed through deploy.
 disable-model-invocation: true
 ---
 
 # Computa Please
 
-Follow `ground-rules` for scope, authority, proof, and coordination. This skill owns builder procedure, not universal policy.
-Load `work-ledger` explicitly in `computa` and `computa-sol` (as in `conducta`) only when acting on tracked work (named work items, PRs, incidents, ongoing multi-session work, or actual handoffs)—do not rely on hook auto-attachment, and do not load it for casual one-off questions or read-only helpers. When loaded, its Decisions and Authority are accepted context, and it owns ledger format, reconciliation, guarded commits/pushes, and phase-boundary handoffs.
-Before writes, establish the task-owned checkout through `worktrees` and repository rules; preserve unrelated work and stage only task-owned changes. A clear implementation request needs no separate interview or spec.
-Follow the harness's external-service/access rules; use computer use for UI-only work or verification. This Mac's compute placement is owned by `local-compute`.
+Follow `ground-rules` for scope, authority, and proof. This skill owns the builder's steps.
 
-## Routing
+## Build
 
-Load only guidance that changes this task's approach; the selected skill or repository contract owns its procedure and output format.
-When implementing a provided design (Figma, Paper), load `build-design`.
+- Work in a task worktree (`worktrees`); stage only task-owned changes. A clear request needs no interview or spec.
+- Neon builds: hand bounded implementation packets to `agy` through `computa-agy.py` from the checkout root, then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits. The conductor may also write code directly.
+- Fix root causes at their owning layer with evidence. A temporary unblock ships only as its own labeled change linking the real fix.
+- Before building auth, testing, CI, or integration machinery, check the vendor's current documented path with `find-docs`.
+- Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
+- Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
 
-| Request | Route |
-| --- | --- |
-| Unsettled product behavior | `feature-grill`; one decision needs only a direct question. |
-| Web UI and interactions | `emil-design-eng`; preserve the design system and dependencies. |
-| Mobile web/PWA touch, viewport, scroll, safe area | `mobile-native`. |
-| React Native/Expo motion, gestures, transitions, haptics | `animate-expo`. |
-| Animation opportunities / naming a described effect | `find-animation-opportunities` / `animation-vocabulary`. |
-| Expensive architecture, seam, or pattern decision | [Design](references/design.md); otherwise decide directly or prototype. |
-| Flow, protocol, retry, or lifecycle | `statechart`. |
-| Small untrusted diff or what it could break | `blast-radius`. |
-| Repeated user correction | `correct`. |
-| Unclear bug, failed fix, performance regression | `diagnosing-bugs`. |
-| Optimization | Set baseline, objective, constraints, stopping condition; measure the result. |
-| Simplification / implementation drift | `subtract` / `scope-prune`. |
-| PR-bound work or requested review | `review-policy` owns selection, request ownership, deduplication, and reuse. |
-| Existing feedback | `review-remediation`. |
-| PR body | `pr-body` against the final diff. |
-| Stacked PRs or dependent branches | `gh-stack`. |
+Route only when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `subtract` (simplify, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
 
-## Implement And Prove
+## Prove
 
-In team-shared repositories, never add the owner's personal harness (their factory tooling, dashboards, ledger, or personal agent and skill stack).
-Repo-agnostic improvements such as the repo's own agent skills, AGENTS.md, lint, CI and tests follow the normal process.
+Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
 
-Prefer fundamental, root-cause fixes over band-aids. Name the root cause with evidence and fix it at its owning layer. A temporary unblock ships only as its own clearly labeled change that links the tracked root-cause fix.
-Before building auth, testing, CI or integration machinery, use `find-docs` to check and follow the vendor's current documented testing or idiomatic path unless the brief's outcome requires more; name the document in the proof.
-Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR or item. Reuse CI-run suites instead of a second local run; run only the missing assertion if CI does not cover it. No separate evidence packet or proof doc.
-For a straightforward bug with a clear cause, reproduce it, make the bounded fix, and recheck the original failing path.
-Extend existing behavioral coverage for meaningful gaps, not implementation mirrors; optional comfort checks are not gates.
-Use Git for repository state and commits, and `gh` for ordinary PRs. Keep focused work in one PR; independent changes get separate PRs against the default branch.
-Implementation delegates run as `computa` with this skill; grants reach them only through the brief. Return decisions to the owner with a recommendation, and account for every changed file and check.
+## Sol review (once per PR, before ready)
 
-## Handoff And Finish
+Skip it for docs-, lockfile-, or test-only diffs under about 50 lines. Otherwise dispatch one read-only `explore` with `model: "openai/gpt-6.2-sol#max"`:
 
-New PRs start as drafts. Before stack mutations, establish affected branches, worktree owners, and command effects; selecting Stacks grants no stack-wide publication or history-rewrite permission.
-After opening a PR, checkpoint its owning ledger item if dirty. The lane captures builder ownership from the successful `gh pr create` result; report missing ownership to the conductor.
+- Give it `git diff BASE...HEAD` at the pinned head, the changed-file list, and the PR's intent.
+- Limit it to the diff, direct callers, and tests. Check correctness, auth and permissions, data and migrations, contracts, tests, and the repo's `.greptile/rules.md` if present.
+- Ask for numbered, evidence-backed P0/P1 findings with `file:line` and a concrete failure. No nits, edits, or GitHub posts. An empty list is valid.
 
-**Pre-ready review (once per PR).** Skip docs-only, lockfile-only, or test-only diffs under about 50 changed lines. Otherwise run one read-only `explore` pass with `model: "claude-agent/opus#medium"` (Opus 5.5); use `claude-agent/opus#high` only for diffs touching auth, permissions, money, or migrations.
-- Give it the pinned `git diff BASE...HEAD` and changed-file list up front. Limit review to the diff, direct callers, and tests. Use Neon's checklist: correctness, auth and permissions, data and migrations, contracts, tests, and applicable `.greptile/rules.md`. Ask for numbered, evidence-backed P0/P1 findings with `file:line` and a concrete failure. No nits, style, speculation, edits, or GitHub posts. An empty list is valid.
-- The builder decides: fix real findings, recheck affected proof, and note any disagreement in one line. Allow at most one short re-check, limited to the fix commits, only if a fix touched auth, money, or migrations. No back-and-forth or third pass. Pushes after ready do not rerun this step; review-thread fixes follow the lane's reuse rules and Neon.
-- In the PR's evidence, record `pre-ready review: N pass(es), opus#medium|high, X findings fixed`. `verifya` stays a separate independent, non-fixing check for consequential changes.
+Fix real findings and note any disagreement in one line. One short delta re-check only if a fix touched auth, money, or migrations; never a third pass. If you push again after the review, give the new commits a delta review before shipping. Then post one PR comment for the exact head:
 
-Finish proof and the PR body, mark your PR ready where the lane is enabled, then go idle; never poll reviews or CI. The lane wakes the owning builder for assigned review or CI fixes; stay out while Neon owns the attempt. Fix assigned findings, verify affected proof, reply and resolve authorized threads, push additively, then stop. Only the lane requests AI review.
-Merges go only through the lane: non-sensitive merge-ready PRs ship automatically; sensitive PRs follow conducta's exact-head approval flow. Builders neither merge nor enqueue by hand. Repos without the lane enabled retain their review/readiness authority and stop at authorized handoff.
-Inspect the complete final diff against the agreed outcome. On lane-enabled repos, the lane owns exact-head readiness and shipping. Never restart, reactivate or run a retired merge queue. If shipping looks stuck, report it to the conductor.
-Elsewhere, before reporting a PR delivered, run [`scripts/pr-ready-check <pr>`](scripts/pr-ready-check), fix every FAIL, explain WARNs, and stop at handoff. Missing required proof or authority is a blocker, not delivered work.
+```text
+Sol review @<head>: clean (N findings fixed).
+
+<!-- sol-review:v1 {"head":"<40-char head>","verdict":"clean"} -->
+```
+
+## Ship
+
+New PRs start as drafts, with the body from `pr-body` against the final diff. When proof and the Sol review are done, mark the PR ready and run:
+
+```sh
+python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
+```
+
+| Exit | Meaning | Do |
+| --- | --- | --- |
+| 0 `merged` | Merged at the exact head | Follow it through deploy (below). |
+| 3 `wait` | CI pending, branch just updated from main, or main red | Schedule a skulk wake on the PR checks and rerun. |
+| 2 `held` | `risky`, `infra-khoa-merges`, `ci-red`, `no-sol-review`, `conflict`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and `infra-khoa-merges` to the conductor, who briefs Khoa with `merge-risk`. |
+
+Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. Infrastructure PRs are always Khoa-merged.
+
+**After merge, stay on it.** Watch the merge commit with `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a fix-forward PR with the root-cause fix, ship it with `--fix-main`, and tell the conductor. Report the PR, merge SHA, and deploy result when done.
