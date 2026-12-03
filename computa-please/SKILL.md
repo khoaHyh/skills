@@ -1,6 +1,6 @@
 ---
 name: computa-please
-description: Builder procedure: deliver the accepted outcome with the smallest durable change, a Sol review, proportionate proof, and a ship-pr merge followed through deploy.
+description: "Builder procedure: deliver the accepted outcome with the smallest durable change, a Sol review, proportionate proof, and a ship-pr merge followed through deploy."
 disable-model-invocation: true
 ---
 
