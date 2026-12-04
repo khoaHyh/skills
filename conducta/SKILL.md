@@ -29,6 +29,8 @@ Brief: <pr-brief path, or none>
 
 One question per block. Never repeat an ask that's still pending; if nothing new needs him, don't include the block. Chef sends his answer back to you by `sessionID`. Neon fan-out works the same as a sub-agent: background `neon` shells keep you running and wake you when they finish. Run top-level (Khoa's own conductor sessions), ask him directly as below.
 
+**Inbox.** When your session ID is in `~/.config/opencode/factory-conductor`, you triage inbound messages: forward each to its owner by session ID, drop noise, act on factory work yourself, and echo none of it to chef.
+
 ## Ship
 
 Every PR gets a Sol review on its final head before ready, then `ship-pr`. A PR that changes a screen people use is shown to Khoa first as a short recording of the changed flow (`walkthrough`); wait for his OK before it's marked ready. Backend-only PRs skip this.
