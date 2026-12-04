@@ -21,3 +21,5 @@ state the final size as code lines and test lines separately (e.g. "+120 code / 
 Optional, last in the PR body, after diagrams and text comparisons. This is where useful screenshots or recordings are included; omit this section when none are available.
 
 This skill organizes available evidence; it does not request new screenshots or recordings.
+
+Never put local filesystem paths, scratch paths, session IDs or personal-tool names in a PR body or comment. Evidence goes on GitHub itself: attach screenshots and short clips with `gh pr comment <N> --attach <file>` (or `gh pr create --attach`, gh 2.99+), or link a CI artifact. If it can't be uploaded, describe what was shown in one line and leave the path out.

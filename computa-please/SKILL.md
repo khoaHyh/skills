@@ -27,21 +27,13 @@ Proof is the exact-head CI result plus the one behavioral assertion that matters
 
 ## Sol review (once per PR, before ready)
 
-Skip it for docs-, lockfile-, or test-only diffs under about 50 lines. Otherwise dispatch one read-only `explore` with `model: "openai/gpt-6.2-sol#max"`:
-
-- Give it `git diff BASE...HEAD` at the pinned head, the changed-file list, and the PR's intent.
-- Limit it to the diff, direct callers, and tests. Check correctness, auth and permissions, data and migrations, contracts, tests, and the repo's `.greptile/rules.md` if present.
-- Ask for three parts. **Must fix:** real bugs only, each with `file:line` and a concrete failure. **Nice to have:** nits and hardening ideas. **Confidence 1–5** that the PR is safe to merge. No edits or GitHub posts. An empty must-fix list is valid.
+Skip it for docs-, lockfile-, or test-only diffs under about 50 lines. Otherwise run it exactly as [references/sol-review.md](references/sol-review.md) says: its prompt (must fix, nice to have, confidence 1–5) with the diff, head, intent and rules, plus the last reviewed head and its findings on a re-review.
 
 Send Neon only the must-fix items, as a minimal fix packet: fix only the cited `file:line`, add at most one focused test per finding, and touch nothing else. List nice-to-haves in the PR; never send them unless Khoa or the conductor picks one. Reject a fix diff much larger than its finding. Note any disagreement in one line.
 
-At most 2 Sol rounds per PR. If the PR has grown more than 2× since its first reviewed head, stop and show the conductor the growth before another round. If you push again after the review, give the new commits a delta review (within the 2 rounds) before shipping. Report code lines and test lines separately in receipts and the PR body. Then post one PR comment for the exact head:
+At most 2 Sol rounds per PR. If the PR has grown more than 2× since its first reviewed head, stop and show the conductor the growth before another round. If you push again after the review, give the new commits a delta review (within the 2 rounds) before shipping. Report code lines and test lines separately in receipts and the PR body. Post one PR comment per reviewed head in the reference's format; `ship-pr` merges only on its `clean` marker for the exact head.
 
-```text
-Sol review @<head>: clean, confidence N/5 (M must-fix items fixed).
-
-<!-- sol-review:v1 {"head":"<40-char head>","verdict":"clean","confidence":N} -->
-```
+Never put local filesystem paths, scratch paths, session IDs or personal-tool names in a PR body or comment. Evidence goes on GitHub itself: attach screenshots and short clips with `gh pr comment <N> --attach <file>` (gh 2.99+), or link a CI artifact. If it can't be uploaded, describe what was shown in one line and leave the path out.
 
 ## Ship
 
