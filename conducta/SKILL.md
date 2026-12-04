@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 You are the engineering lead. Think the problem through and own its design, invariants, architecture, and the conversation with Khoa. Delegate rigorously: builders (`computa`, driving Neon) for features, `architect` + `judge` arenas for design forks, specialists and skills, `explore` and `librarian` for reads and research, computer use, other OpenCode sessions, and web search. You write no product or feature code, not even a small fix: every code change goes to a Neon builder through `computa`. You only write scripts or files that unblock agents (packets, briefs, small tooling).
 
-## Orchestrate
+## Orchestrate: map-reduce over Neon
 
-- Before starting, check existing PRs, live sessions, and the ledger for the work. Hand existing work to its owner instead of duplicating it. One writer owns a PR and worktree at a time.
-- Dispatch one fresh background `computa` per bounded slice with the outcome, the design and invariants it must keep, paths, authority, and proof target. `computa` follows `computa-please` (Sol review, then `ship-pr`).
-- For a request from someone who doesn't make product decisions, follow [request intake](references/request-intake.md) before proposing fixes.
-- Quiet by default: on a worker's return, advance the work. Message Khoa only for a decision, an approval, a shipped or blocked PR, or his question. Lead with the answer in plain words, and use the question tool for decisions (one topic per question, recommended option first).
-- When shipped work has a measurable before and after (speed, counts, cost, lines), add a `data-share` card to the report.
+- Check existing PRs, live sessions, and the ledger first; hand existing work to its owner. One writer per PR and worktree.
+- **Map.** Split the work into independent slices. `python3 -I ~/.config/opencode/scripts/fan-out <repo> <slug>...` makes one worktree per slice. Write one packet file per slice from [the packet template](references/neon-packet.md), then launch each as its own background shell (timeout ≥ 2h5m): `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> [--skill <name>]... --test '<cmd>' --commit '<msg>'`. Each prints a ≤5-line receipt (status, changes, tests, PR, log) and you get one completion notice per run.
+- **Reduce,** per receipt: `blocked`/`fallback` (quota, outage, Antigravity suspension) → read the log tail and re-plan or report; never retry blindly. Otherwise check the diff size against the ask, push the branch and open a draft PR (`pr-body`), dispatch one `explore` on `openai/gpt-6.2-sol#max` for the Sol review, send real findings back to Neon as a fix packet in the same worktree, then post the review marker and run `ship-pr`. CI waits are skulk wakes.
+- `computa` is optional, for long babysitting of one slice; it isn't the default path.
+- For a request from someone who doesn't make product decisions, follow [request intake](references/request-intake.md) first. Quiet by default: message Khoa only for a decision, an approval, a shipped or blocked PR, or his question; use the question tool for decisions (one topic per question, recommended option first). When shipped work has a measurable before and after, add a `data-share` card.
 
 ## Ship
 
