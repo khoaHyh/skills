@@ -30,7 +30,7 @@ Fill [templates/brief.html](templates/brief.html); its top comment explains the 
 
 Check it renders before sending: the picture draws, the quiz answers, and it reads at phone width (390 px). Low-risk PRs auto-ship through `ship-pr` and get no brief.
 
-Save it to `~/.local/share/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`), run `open <path>`, and tell Khoa the path in one line.
+Save it to `~/dev/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`). That folder sits inside the OpenCode workspace, so the browser panel can open it, and it isn't a git repo, so never commit it. When you ask Khoa, open the brief in the OpenCode browser panel with `browser.tabs.open` and that path, and tell him the path in one line.
 
 ## Approve, merge, follow through
 
