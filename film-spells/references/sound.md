@@ -129,3 +129,27 @@ Sound that contrasts with the picture's mood for irony or comedy.
 - **Cast:** comic irony. **Skip:** when the audience needs to feel the scene's actual mood.
 - **Ours:** a calm music cue under a chaos beat.
 - **Source:** Sergei Eisenstein, Vsevolod Pudovkin and Grigori Alexandrov, "Statement on Sound" (1928).
+
+### Walla
+*aka* crowd murmur, background walla
+Unintelligible background crowd chatter that makes a space feel populated.
+- **Say:** "Lay walla under the office wide, then drop it when she speaks."
+- **Cast:** crowded places. **Skip:** when intelligible words would distract.
+- **Ours:** a low murmur bed ducked under the important SFX.
+- **Source:** https://en.wikipedia.org/wiki/Walla.
+
+### Needle drop
+*aka* needle-drop, licensed track
+Dropping an existing recognisable song into a scene, often as the joke.
+- **Say:** "Needle drop: a sincere ballad kicks in as the plan works."
+- **Cast:** a song whose meaning comments on the picture. **Skip:** tracks you can't license for where the film plays.
+- **Ours:** only with cleared music; otherwise a generated pastiche cue.
+- **Source:** https://en.wikipedia.org/wiki/Needle_drop.
+
+### Wilhelm scream
+*aka* the Wilhelm
+A stock scream sound effect reused in hundreds of films as a sound editors' in-joke.
+- **Say:** "Wilhelm scream as the stick figure falls off the chart."
+- **Cast:** an iykyk gag for film nerds. **Skip:** real falls or anything sincere.
+- **Ours:** one use, short, under a tiny figure falling off-frame.
+- **Source:** https://en.wikipedia.org/wiki/Wilhelm_scream.

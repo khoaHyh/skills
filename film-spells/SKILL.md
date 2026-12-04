@@ -35,13 +35,13 @@ One-line meaning.
 
 | Chapter | File | Spells |
 |---|---|---|
-| Staging and framing | [references/staging.md](references/staging.md) | 18 |
-| The camera | [references/camera.md](references/camera.md) | 15 |
-| Editing and pacing | [references/editing.md](references/editing.md) | 21 |
-| Comedy | [references/comedy.md](references/comedy.md) | 28 |
-| Animation acting | [references/animation.md](references/animation.md) | 31 |
-| Sound | [references/sound.md](references/sound.md) | 16 |
-| 2D to 3D | [references/dimension.md](references/dimension.md) | 13 |
+| Staging and framing | [references/staging.md](references/staging.md) | 21 |
+| The camera | [references/camera.md](references/camera.md) | 19 |
+| Editing and pacing | [references/editing.md](references/editing.md) | 34 |
+| Comedy | [references/comedy.md](references/comedy.md) | 33 |
+| Animation acting | [references/animation.md](references/animation.md) | 35 |
+| Sound | [references/sound.md](references/sound.md) | 19 |
+| 2D to 3D | [references/dimension.md](references/dimension.md) | 15 |
 
 ## Index: "the thing where…"
 
@@ -64,6 +64,9 @@ One-line meaning.
 - left and right stay consistent across cuts → **180° rule**
 - the next shot's subject is where your eye already was → **Eye trace**
 - one clean curve through the whole pose → **Line of action**
+- lines in the set all point at the subject → **Leading lines**
+- one face, with a blurry shoulder of the other person at the edge → **Dirty single**
+- a strip of colour swatches mapping each beat's mood → **Color script**
 
 ### The camera
 - the camera doesn't move at all → **Locked-off shot**
@@ -81,6 +84,10 @@ One-line meaning.
 - we see what the character sees → **POV shot**
 - the screen shakes on impact → **Camera shake**
 - one continuous shot with no cuts → **Long take**
+- the camera rises up and away from the detail → **Crane shot**
+- only one thing sharp, the rest soft → **Shallow focus**
+- a bulging close-up with stretched space → **Wide-angle lens**
+- time freezes while the camera swings around → **Bullet time**
 
 ### Editing and pacing
 - the cut happens mid-movement and the move carries across → **Cut on action**
@@ -104,6 +111,19 @@ One-line meaning.
 - emotion beats continuity when choosing a cut → **Rule of Six**
 - straight into the action before any title → **Cold open**
 - storyboards timed to the soundtrack before animating → **Animatic**
+- she looks off-screen, cut to what she sees → **Eyeline match**
+- cutting back to the same person needs a real angle change → **30-degree rule**
+- one shot melts into the next → **Dissolve**
+- the new shot pushes the old one off along an edge → **Wipe**
+- two pictures side by side in one frame → **Split screen**
+- the picture stops like a photo, name pops in → **Freeze frame**
+- fast, then slow-mo, then fast again in one shot → **Speed ramp**
+- dramatic slow-mo → **Slow motion**
+- sped-up silent-movie chase → **Fast motion**
+- everything rewinds backwards → **Reverse motion**
+- the name caption at the bottom of the frame → **Lower third**
+- a full-screen text card like "three hours later" → **Title card**
+- words animate in time with the line → **Kinetic typography**
 
 ### Comedy
 - show it early so it can pay off later → **Setup and payoff**
@@ -134,6 +154,11 @@ One-line meaning.
 - the fixed rules a recurring gag always follows → **Gag rules**
 - we see the danger before the character does → **Suspense, not surprise**
 - repeated past funny until it's funny again → **The rake gag**
+- the normal world before anything weird happens → **Base reality**
+- the last line that gets the laugh → **Punchline**
+- feet up, falls on the backside → **Pratfall**
+- pulling silly faces at the camera → **Mugging**
+- a completely random line in the middle of everything → **Non sequitur**
 
 ### Animation acting
 - squishing on landing, stretching on the jump → **Squash and stretch**
@@ -167,6 +192,10 @@ One-line meaning.
 - both arms doing exactly the same thing → **Twinning**
 - it feels floaty; it needs mass → **Weight**
 - flat pieces hinged at joints instead of redrawn → **Cut-out animation**
+- the shudder after something twangs → **Stagger**
+- the flick at the end of a throw or tail → **Whip action**
+- the exaggerated tiptoe walk → **Sneak**
+- extra shake, flash and sound that makes an action feel good → **Juice**
 
 ### Sound
 - hearing the next scene before seeing it → **J-cut**
@@ -185,6 +214,9 @@ One-line meaning.
 - a crash we never see → **Off-screen sound**
 - her little theme that plays when she enters → **Leitmotif**
 - calm music over chaos → **Counterpoint**
+- the murmur of a crowd in the background → **Walla**
+- a famous song drops in as the joke → **Needle drop**
+- the stock movie scream → **Wilhelm scream**
 
 ### 2D to 3D
 - the flat world suddenly goes 3D → **Dimensional shift**
@@ -200,3 +232,5 @@ One-line meaning.
 - the scene as a little box of layers → **Diorama**
 - 3D that moves in choppy hand-drawn steps → **Stepped 3D**
 - 3D drawn with flat colours and hard shadows → **Cel shading**
+- the 3D game-map view with no vanishing point → **Isometric**
+- a real place that looks like a tiny model → **Tilt-shift**

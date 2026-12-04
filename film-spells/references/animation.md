@@ -99,7 +99,7 @@ A character the audience wants to watch, whether lovable or villainous.
 - **Source:** https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation.
 
 ### Spacing
-*aka* charts, spacing chart
+*aka* charts, spacing chart, favouring
 How far something moves between frames; tight spacing is slow, wide spacing is fast.
 - **Say:** "Same timing, but favour the spacing toward the end so it slams into place."
 - **Cast:** after timing is set, to shape how a move feels. **Skip:** mixing it up with timing; timing is when, spacing is how.
@@ -123,7 +123,7 @@ A held pose that keeps drifting slightly so the character doesn't look dead.
 - **Source:** Animation convention, often credited to Richard Williams, *The Animator's Survival Kit* (exact page unverified).
 
 ### Settle
-*aka* the settle
+*aka* the settle, overshoot
 The small overshoot and recovery as a pose comes to rest.
 - **Say:** "Let her settle: overshoot a hair, then ease back into the pose."
 - **Cast:** the end of most moves. **Skip:** stiff, mechanical or deadpan moments.
@@ -134,7 +134,7 @@ The small overshoot and recovery as a pose comes to rest.
 *aka* smear frame, multiples
 A stretched, blurred drawing on one frame of a very fast move.
 - **Say:** "Smear frame on the arm swing: one stretched frame, then the pose."
-- **Cast:** very fast actions that would otherwise strobe. **Skip:** our series rules ban ghosts and doubled frames; prefer one stretched shape over multiples.
+- **Cast:** very fast actions that would otherwise strobe. **Skip:** multiples (ghosted copies) when the style avoids them; prefer one stretched shape.
 - **Ours:** for one frame, stretch the arm group 1.8× along its path, no copies.
 - **Source:** https://en.wikipedia.org/wiki/Smear_frame; Chuck Jones's *The Dover Boys* (1942).
 
@@ -171,12 +171,12 @@ Lines that shimmer slightly between frames, as if redrawn by hand.
 - **Source:** Animation usage; the motion-film skill.
 
 ### Cycle
-*aka* walk cycle, loop
+*aka* walk cycle, loop, contact/down/passing/up positions
 A short animation that loops seamlessly (walk, run, breathing).
 - **Say:** "Use a walk cycle, 12 frames a step, with a bob on the passing position."
 - **Cast:** walks, runs, idle loops. **Skip:** when a cut would skip the walk (see Shoe leather).
 - **Ours:** leg rotation as `sin(2π·t/period)` with the body bobbing at twice the frequency.
-- **Source:** https://en.wikipedia.org/wiki/Walk_cycle.
+- **Source:** https://en.wikipedia.org/wiki/Walk_cycle; Richard Williams, *The Animator's Survival Kit*, "Walks" (pp. 102–175).
 
 ### Lip sync
 *aka* mouth chart, phonemes, replacement mouths
@@ -195,12 +195,12 @@ Blinks and small fast eye movements that show thought.
 - **Source:** Animation acting convention; Ed Hooks, *Acting for Animators*.
 
 ### Accent
-*aka* hit, the accent
+*aka* hit, the accent, hard accent, soft accent
 The sharpest point of a move, often where sound and picture meet.
 - **Say:** "Accent the head nod on the drum hit."
 - **Cast:** gestures that should feel deliberate. **Skip:** every move; accents only work against unaccented moves.
 - **Ours:** align the spring's start or end with a cue in `cues.js` shared by the SFX.
-- **Source:** Richard Williams, *The Animator's Survival Kit*.
+- **Source:** Richard Williams, *The Animator's Survival Kit*, "Takes and Accents" (pp. 285–295: a hard accent bounces back, a soft accent continues).
 
 ### Hitstop
 *aka* hit-stop, hit pause, freeze frames
@@ -232,7 +232,7 @@ Both sides of a body, or two characters, doing exactly the same thing at the sam
 - **Say:** "Break the twinning: one arm leads, the other follows, and they don't mirror."
 - **Cast:** a critique note on any symmetric pose. **Skip:** deliberately robotic or synchronised gags.
 - **Ours:** offset left and right arm springs by 40 ms and different amplitudes; offset two characters' blinks.
-- **Source:** Animation critique term; Animation Mentor course vocabulary.
+- **Source:** Richard Williams, *The Animator's Survival Kit*, "Symmetry or 'Twinning'" (p. 324).
 
 ### Weight
 *aka* sell the weight, floaty (when missing)
@@ -249,3 +249,35 @@ Animating flat pieces (paper, vector, photo) hinged at joints rather than redraw
 - **Cast:** flat cast art turned into acting puppets. **Skip:** expecting full drawn deformation; cut-outs act through pose and timing.
 - **Ours:** prop-free body edit plus drawn arms, legs, pupils and eyelids as rig groups.
 - **Source:** https://en.wikipedia.org/wiki/Cutout_animation; https://en.wikipedia.org/wiki/Limited_animation.
+
+### Stagger
+*aka* vibration, the shudder
+A rapid back-and-forth vibration that decays, as when an arrow hits a tree or a character trembles.
+- **Say:** "Stagger the sign when it slams down: six frames of shudder, shrinking."
+- **Cast:** impacts on springy things, shivers, and trembling takes. **Skip:** rigid things that would just stop.
+- **Ours:** alternate rotation ±4° every two frames, decaying to zero over 0.3 s.
+- **Source:** Richard Williams, *The Animator's Survival Kit*, "Timing, Staggers, Wave and Whip" (p. 297).
+
+### Whip action
+*aka* whip, wave action
+A wave of motion running along a limb or tail that ends in a fast flick at the tip.
+- **Say:** "Whip the arm on the throw: the shoulder leads, the wrist flicks last."
+- **Cast:** throws, flourishes and tails. **Skip:** stiff or careful moves.
+- **Ours:** offset each arm segment's rotation spring, with the last segment snapping faster.
+- **Source:** Richard Williams, *The Animator's Survival Kit*, "Whip Action" and "Wave Action" (p. 301).
+
+### Sneak
+*aka* sneak walk, tiptoe sneak
+The exaggerated tiptoe walk of a character trying not to be noticed.
+- **Say:** "Sneak her out of frame: high knees, long holds on each tiptoe."
+- **Cast:** comic stealth. **Skip:** when the character has nothing to hide.
+- **Ours:** a slow cycle with long holds on the up position and a body lean.
+- **Source:** Richard Williams, *The Animator's Survival Kit*, "Sneaks" (p. 167).
+
+### Juice
+*aka* game feel, juiciness
+Layered extra feedback (shake, flashes, particles, squash, sound) that makes simple actions feel good.
+- **Say:** "Juice the stamp: squash, a ring, two flecks of ink, a thud and 30 ms of hitstop."
+- **Cast:** the few actions the film is about. **Skip:** everything; juice on every beat is noise.
+- **Ours:** add one feedback layer at a time and stop when the hit reads.
+- **Source:** Martin Jonasson and Petri Purho, "Juice it or lose it" (https://www.youtube.com/watch?v=Fy0aCDmgnxg).

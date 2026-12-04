@@ -108,3 +108,19 @@ Rendering 3D with flat colours and hard-edged shadows so it looks drawn.
 - **Cast:** a genuine 3D object entering a 2D scene. **Skip:** flat cards; they're already flat.
 - **Ours:** a two-tone fill with a hard shadow edge on any extruded prop.
 - **Source:** https://en.wikipedia.org/wiki/Cel_shading.
+
+### Isometric
+*aka* isometric view, iso
+A 3D view with no perspective, where parallel lines stay parallel; the look of pixel-art games and diagrams.
+- **Say:** "Go isometric for the street: 30° angles, no vanishing point."
+- **Cast:** a design-flavoured map or diorama of the whole world. **Skip:** shots that need a camera move toward the viewer.
+- **Ours:** `rotateX(60deg) rotateZ(-45deg)` on the board with no perspective.
+- **Source:** https://en.wikipedia.org/wiki/Isometric_video_game_graphics.
+
+### Tilt-shift
+*aka* miniature faking, tilt-shift blur
+Blurring the top and bottom of a high-angle shot so a real scene looks like a tiny model.
+- **Say:** "Tilt-shift the street so the town looks like a toy."
+- **Cast:** making a world feel small and precious. **Skip:** eye-level shots; the trick needs a high angle.
+- **Ours:** a vertical blur gradient strong at the top and bottom, plus a saturation boost.
+- **Source:** https://en.wikipedia.org/wiki/Miniature_faking.

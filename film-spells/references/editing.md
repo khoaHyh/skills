@@ -83,7 +83,7 @@ An instantaneous change from one shot to the next, with no transition.
 - **Source:** https://vimeo.com/blog/post/guide-to-film-cuts.
 
 ### Hidden cut
-*aka* invisible cut, stitch, body wipe
+*aka* invisible cut, stitch, body wipe, masked transition, wipe-by
 A cut disguised inside a whip, a passing object or a dark frame so the shot seems continuous.
 - **Say:** "Hide the cut behind the stack of paper crossing frame."
 - **Cast:** to fake a long take, or to move between places without breaking flow. **Skip:** when the audience should feel the jump.
@@ -169,4 +169,108 @@ The storyboard timed to the soundtrack, used to judge pacing before animating.
 - **Say:** "Make an animatic first: boards on the beat grid with the temp mix, no animation."
 - **Cast:** before building any beat, to test timing cheaply. **Skip:** never on anything over 10 s.
 - **Ours:** static key poses swapped at each cue time with the mix playing; snapshot a contact sheet.
-- **Source:** https://en.wikipedia.org/wiki/Animatic.
+- **Source:** https://en.wikipedia.org/wiki/Animatic; Richard Williams, *The Animator's Survival Kit*, "The Leica Reel".
+
+### Eyeline match
+*aka* eye-line match
+A cut from a character looking off-screen to what they're looking at.
+- **Say:** "Eyeline match: she looks down-right, cut to the phone in the down-right of frame."
+- **Cast:** any POV or insert after a look. **Skip:** when the cut should reveal she was looking at something unexpected; then break the match on purpose.
+- **Ours:** the pupil target in the rig and the insert's subject sit on the same side of frame.
+- **Source:** https://www.studiobinder.com/blog/what-is-an-eyeline-match; Columbia Film Language Glossary (https://filmglossary.ccnmtl.columbia.edu/term/eye-line-match).
+
+### 30-degree rule
+*aka* thirty-degree rule
+Two consecutive shots of the same subject should differ by at least 30° of angle (or a clear size change), or the cut reads as a jump.
+- **Say:** "Respect the 30-degree rule: if we cut back to her, change the angle or the size, not both a little."
+- **Cast:** cutting between two shots of one puppet. **Skip:** when you want a jump cut.
+- **Ours:** a second shot of the same puppet must change scale by 1.5× or more, or move the camera a clear distance.
+- **Source:** StudioBinder on continuity editing (https://www.studiobinder.com/blog/what-is-continuity-editing-in-film).
+
+### Dissolve
+*aka* cross-dissolve, crossfade, mix
+One shot fades out while the next fades in over it.
+- **Say:** "Dissolve to the next morning, one full bar."
+- **Cast:** time passing or a dreamy link. **Skip:** comedy cuts; a dissolve softens a punchline.
+- **Ours:** crossfade the two scene groups' opacity over 0.5–2 s.
+- **Source:** https://en.wikipedia.org/wiki/Dissolve_(filmmaking).
+
+### Wipe
+*aka* wipe transition, star wipe
+The incoming shot pushes the outgoing one off screen along a moving edge or shape.
+- **Say:** "Wipe left to right with the snowplough as the wipe edge."
+- **Cast:** a playful, retro or iykyk transition (*Star Wars*), or a wipe motivated by a passing object. **Skip:** more than one style per film.
+- **Ours:** animate a `clip-path: inset()` edge across the frame, ideally riding an object's leading edge.
+- **Source:** https://en.wikipedia.org/wiki/Wipe_(transition); Thompson and Bowen, *Grammar of the Edit*.
+
+### Split screen
+*aka* split-screen
+The frame divided into panels that show different pictures at the same time.
+- **Say:** "Split screen: her plan on the left, the storm on the right, both running."
+- **Cast:** comparing two things at once, or a phone call between two places. **Skip:** when one panel has nothing happening.
+- **Ours:** two clipped stage groups side by side, each with its own camera.
+- **Source:** https://en.wikipedia.org/wiki/Split_screen_(video_production).
+
+### Freeze frame
+*aka* freeze-frame, the record-scratch freeze
+The picture stops on one frame like a photograph, often under narration or a title.
+- **Say:** "Freeze frame on her mid-leap and pop her name tag in."
+- **Cast:** a character intro or an ending. **Skip:** the "record scratch, yep, that's me" version unless it's knowingly a parody.
+- **Ours:** stop `t` for the puppets at the cue (keep the camera still too) and add the tag.
+- **Source:** StudioBinder (https://www.studiobinder.com/blog/what-is-a-freeze-frame-the-best-examples-why-they-work).
+
+### Speed ramp
+*aka* time ramp, ramping
+A smooth change of speed inside one shot, such as fast into slow and back.
+- **Say:** "Speed ramp the throw: full speed, slow to 20% as it leaves her hand, snap back on the catch."
+- **Cast:** one hero action. **Skip:** dialogue and every move; it's a highlighter.
+- **Ours:** remap time with an eased curve around the cue, as `hitStop` does but smooth.
+- **Source:** StudioBinder (https://www.studiobinder.com/blog/how-to-speed-ramp-in-premiere).
+
+### Slow motion
+*aka* slo-mo, overcranking
+Action shown slower than real time.
+- **Say:** "Slow-mo the stamp coming down, then real speed on the hit."
+- **Cast:** parody of drama, or savouring one moment. **Skip:** most of a short; slow motion eats seconds fast.
+- **Ours:** scale the puppet's time by 0.3 for the beat, camera at real time.
+- **Source:** https://en.wikipedia.org/wiki/Slow_motion.
+
+### Fast motion
+*aka* undercranking, sped-up
+Action shown faster than real time; the silent-comedy chase.
+- **Say:** "Fast-motion the afternoon: she tidies the whole board in two seconds."
+- **Cast:** compressing a boring task into a gag. **Skip:** anything that must be read.
+- **Ours:** multiply the puppet's time by 4 for the beat, with a busy tick SFX.
+- **Source:** https://en.wikipedia.org/wiki/Fast_motion.
+
+### Reverse motion
+*aka* rewind, played backwards
+Footage played backwards, so things un-happen.
+- **Say:** "Rewind it: the cracked board reassembles backwards with a tape-rewind sound."
+- **Cast:** undoing a disaster or a "let me try that again" gag. **Skip:** when people can't tell it's reversed.
+- **Ours:** evaluate the scene at `t_end - (t - t0)·k` for the beat.
+- **Source:** https://en.wikipedia.org/wiki/Reverse_motion.
+
+### Lower third
+*aka* lower-third, name super, chyron
+A caption in the lower part of the frame naming a person or place.
+- **Say:** "Lower third: her name and role, in for 2.5 s, out before the next beat."
+- **Cast:** introducing a person. **Skip:** covering the action or a character's feet.
+- **Ours:** a tag in the bottom 20% inside the action-safe box, held for its read time.
+- **Source:** https://en.wikipedia.org/wiki/Lower_third.
+
+### Title card
+*aka* intertitle, card
+A full frame of text between shots, from silent-film dialogue to chapter titles.
+- **Say:** "Hard cut to a title card: "Three hours later." Hold it, then back."
+- **Cast:** a time jump or a silent-film joke. **Skip:** explaining a joke the picture can tell.
+- **Ours:** a paper card filling the frame, read time 0.5 s + 0.3 s a word.
+- **Source:** https://en.wikipedia.org/wiki/Intertitle.
+
+### Kinetic typography
+*aka* kinetic type, moving type
+Text that moves and animates in time with speech or music to express its meaning.
+- **Say:** "Kinetic type for her line: each word lands on the beat, the last one bigger."
+- **Cast:** a line that must hit hard, or lyrics. **Skip:** long sentences; motion fights reading.
+- **Ours:** per-word springs staggered 60–120 ms, the stressed word scaled up.
+- **Source:** https://en.wikipedia.org/wiki/Kinetic_typography.

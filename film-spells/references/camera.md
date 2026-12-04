@@ -121,3 +121,35 @@ One continuous shot with no cuts for an extended stretch.
 - **Cast:** escalation that is funnier unbroken, because the audience can't escape it. **Skip:** in a 40 s piece, anything over about 6 s risks dragging.
 - **Ours:** one beat of 4–6 s with a slow push; all comedy comes from the puppet's acting.
 - **Source:** https://en.wikipedia.org/wiki/Long_take.
+
+### Crane shot
+*aka* jib shot, boom up/down
+The camera rises or descends through space, often lifting from a detail to a wide.
+- **Say:** "Crane up from her hands to the whole street as the snow starts."
+- **Cast:** opening or closing a sequence with scale. **Skip:** dialogue; a crane move pulls attention to itself.
+- **Ours:** translate the stage group down while scaling it from 1.6 to 1, so the view rises and widens.
+- **Source:** https://en.wikipedia.org/wiki/Crane_shot.
+
+### Shallow focus
+*aka* shallow depth of field, bokeh
+Only one depth plane is sharp; everything in front and behind is soft.
+- **Say:** "Shallow focus on the phone: the room behind it goes soft."
+- **Cast:** isolating one object in a crowded frame. **Skip:** a gag that needs both foreground and background readable (stage it in depth instead).
+- **Ours:** blur every layer except the subject, 4–8 px by distance.
+- **Source:** https://en.wikipedia.org/wiki/Depth_of_field.
+
+### Wide-angle lens
+*aka* wide lens, fisheye close-up
+A short focal length that exaggerates depth; up close it bulges faces and stretches space.
+- **Say:** "Wide-angle close-up: her face bulges toward camera as she leans in."
+- **Cast:** comic intensity and leaning-in moments (the Coens and Edgar Wright use it). **Skip:** flattering or calm shots.
+- **Ours:** scale the head group 1.15× and the edges of the frame down, or ramp CSS `perspective` low.
+- **Source:** https://en.wikipedia.org/wiki/Wide-angle_lens.
+
+### Bullet time
+*aka* frozen-time orbit
+Action slows nearly to a stop while the camera sweeps around it at normal speed.
+- **Say:** "Bullet time on the falling mug: freeze it mid-air and orbit 40°."
+- **Cast:** a parody beat or the single peak. **Skip:** anything sincere; it reads as a *Matrix* gag.
+- **Ours:** hitStop the puppets' time while the stage `rotateY` keeps running.
+- **Source:** https://en.wikipedia.org/wiki/Bullet_time; *The Matrix* (1999).

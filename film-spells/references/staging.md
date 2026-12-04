@@ -51,7 +51,7 @@ One frame holding two characters, so their relationship plays without a cut.
 - **Source:** https://en.wikipedia.org/wiki/Two_shot.
 
 ### Insert
-*aka* insert shot, detail shot, cutaway
+*aka* insert shot, detail shot, cut-in, cutaway
 A close shot of an object or detail cut into a scene.
 - **Say:** "Cut to an insert of the screen: the error message, held for its read time, then back."
 - **Cast:** the gag depends on a detail too small to read in the wide. **Skip:** the detail already reads in the wide; an insert there just slows the beat.
@@ -147,3 +147,27 @@ The single curve that runs through a pose, giving it direction and energy.
 - **Cast:** every key pose, especially the anticipation and the take. **Skip:** limp or tired poses, where a flat line is the point.
 - **Ours:** rotate the torso group and tilt the head in the same direction so the cut-out reads as one curve.
 - **Source:** Preston Blair, *Cartoon Animation*; https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation.
+
+### Leading lines
+*aka* converging lines
+Lines in the set (a desk edge, a road, a row of cards) that run toward the subject and pull the eye there.
+- **Say:** "Use leading lines: angle the card rows so they all point at her face."
+- **Cast:** a busy frame where the subject must still win the eye. **Skip:** when the lines lead off-frame or to nothing; they pull the eye there instead.
+- **Ours:** skew the background grid so its lines converge on the puppet's head.
+- **Source:** https://en.wikipedia.org/wiki/Leading_lines.
+
+### Dirty single
+*aka* dirty frame; opposite: clean single
+A shot of one character with a sliver of another (a shoulder, a blurred head) in the near foreground.
+- **Say:** "Dirty single on her: his blurred shoulder in the left edge, her face sharp."
+- **Cast:** keeping two characters connected while one performs. **Clean single** (nobody else in frame) for isolation. **Skip:** when the foreground sliver covers the face or a name tag.
+- **Ours:** the other puppet's art at 1.4× scale, blurred 4 px, cropped by the left edge.
+- **Source:** StudioBinder's camera shot guide (https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots).
+
+### Color script
+*aka* colorscript, colour keys
+One small painted frame per beat, laid out in order, that maps the film's mood through colour and light before production.
+- **Say:** "Make a color script: one swatch per beat, warm for the plan, cold for the storm, and the window the only warm thing at the end."
+- **Cast:** before building, to plan the palette's arc across beats. **Skip:** changing palette every beat with no arc; the script exists to show one.
+- **Ours:** a contact sheet of snapshots at each beat's midpoint, read as a strip of colour.
+- **Source:** Pixar in a Box, "Color scripts" (https://www.khanacademy.org/computing/pixar/art-of-lighting/introduction-to-virtual-lighting/v/colorscripts); Ralph Eggleston's *Toy Story* colorscript.

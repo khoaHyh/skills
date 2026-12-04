@@ -19,7 +19,7 @@ The moment the expected direction flips and the joke becomes a joke.
 - **Source:** Standard comedy-writing usage.
 
 ### Button
-*aka* blackout, the out, the stinger line
+*aka* blackout, the out, the stinger line, tag scene (sitcom)
 One small final action or line after the payoff that ends the scene on a laugh.
 - **Say:** "Button it: after the stamp lands, she pats it once. Cut on the pat."
 - **Cast:** a scene that would otherwise end on its payoff and trail off. **Skip:** explaining the joke; a button is a new tiny action, never a caption.
@@ -51,7 +51,7 @@ Leaving room after a joke before the next line or action starts.
 - **Source:** Stage and sitcom practice; standard performer's note.
 
 ### Take
-*aka* the take, extreme take, wild take
+*aka* the take, extreme take, wild take, spit take (with a drink)
 A character's exaggerated reaction to a surprise, usually anticipation, hold, then a big pose.
 - **Say:** "Give me a take: small squash down, eyes snap wide, hold six frames, then settle."
 - **Cast:** the moment a character realises. **Skip:** every surprise; reserve the extreme take for one peak.
@@ -124,7 +124,7 @@ A situation that flips to its opposite.
 - **Source:** Aristotle's *peripeteia*; comedy-writing usage.
 
 ### Heightening
-*aka* escalation, raising the stakes, snowballing
+*aka* escalation, raising the stakes, snowballing, "if this is true, what else is true?" (UCB's if, then)
 Each repetition goes further than the last.
 - **Say:** "Heighten it: two tickets, then ten, then the screen fills."
 - **Cast:** any repetition; each step must be bigger. **Skip:** escalation without a cap or a turn; it becomes noise.
@@ -132,7 +132,7 @@ Each repetition goes further than the last.
 - **Source:** *The Upright Citizens Brigade Comedy Improvisation Manual*; the motion-film skill.
 
 ### Game of the scene
-*aka* the game, the unusual thing
+*aka* the game, the first unusual thing
 The one unusual pattern a comedy scene is about, which every beat repeats and heightens.
 - **Say:** "What's the game? She's polite to the bug. Every beat, more polite."
 - **Cast:** writing a sketch or a recurring bit. **Skip:** when you can't name the game in one sentence; fix that first.
@@ -231,3 +231,44 @@ Repeating a gag until it stops being funny, then continuing until it becomes fun
 - **Ours:** at most once, as a three-hit flash version.
 - **Source:** *The Simpsons*, "Cape Feare" (1993).
 - **Coinage:** fan and critic shorthand, not crew terminology.
+
+### Base reality
+*aka* the who/what/where
+The normal world of a scene, set up before anything unusual happens, so the unusual thing stands out.
+- **Say:** "Establish base reality first: a calm Tuesday, coffee, a tidy desk. Then the first unusual thing."
+- **Cast:** the start of every sketch. **Skip:** opening on the absurd with no normal to measure it against.
+- **Ours:** the first beat shows the ordinary workspace before anything breaks.
+- **Source:** *The Upright Citizens Brigade Comedy Improvisation Manual* (https://wiki.improvresourcecenter.com/index.php?title=The_Upright_Citizens_Brigade_Comedy_Improvisation_Manual).
+- **Coinage:** UCB's term; standard in improv teaching.
+
+### Punchline
+*aka* punch line, the punch, the blow
+The final line or image of a joke that produces the laugh.
+- **Say:** "Put the punchline last: the reveal word is the final word on screen."
+- **Cast:** every joke; the funny word or image goes at the end. **Skip:** anything after the punch that dilutes it (use a button or a topper instead).
+- **Ours:** the funny word ends the bubble, and its image lands on the cue's last frame.
+- **Source:** https://en.wikipedia.org/wiki/Punch_line.
+
+### Pratfall
+*aka* the fall, slapstick fall
+A comic fall, usually onto the backside.
+- **Say:** "Pratfall: she steps on the pencil, feet up, lands flat, beat, deadpan."
+- **Cast:** physical comedy with no injury implied. **Skip:** when the fall reads as painful.
+- **Ours:** anticipation, legs swing up past horizontal, squash on landing, a beat of stillness.
+- **Source:** https://en.wikipedia.org/wiki/Pratfall.
+
+### Mugging
+*aka* mugging for the camera, hamming
+Exaggerated, attention-seeking faces that play to the audience instead of the scene.
+- **Say:** "She's mugging; dial it back so the situation is funny, not her face."
+- **Cast:** as a critique note when a reaction feels needy. **Skip:** confusing it with a take; a take is motivated by the moment.
+- **Ours:** cut the extra brow waggle and the second take; keep one reaction.
+- **Source:** Oxford Learner's Dictionary, "mug" (https://www.oxfordlearnersdictionaries.com/definition/english/mug_2).
+
+### Non sequitur
+*aka* the random turn
+A line or image that doesn't follow from what came before, played for absurdity.
+- **Say:** "Non sequitur: mid-crisis, she asks if anyone wants soup."
+- **Cast:** a sudden absurd button. **Skip:** stacking them; random only works against a solid base reality.
+- **Ours:** one unrelated prop gag in an otherwise logical beat.
+- **Source:** https://en.wikipedia.org/wiki/Non_sequitur_(literary_device).
