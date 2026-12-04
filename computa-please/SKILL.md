@@ -53,7 +53,7 @@ python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
 | --- | --- | --- |
 | 0 `merged` | Merged at the exact head | Follow it through deploy (below). |
 | 3 `wait` | CI pending, branch just updated from main, or main red | Schedule a skulk wake on the PR checks and rerun. |
-| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and admin-enforced holds to the conductor, who briefs Khoa with `pr-brief`. |
+| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and admin-enforced holds to the conductor, who judges it with `merge-risk` and briefs Khoa with `pr-brief` for medium or high risk. |
 
 Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. `ship-pr` works in any of Khoa's repos and names the repo; risky paths (including Terraform and IaC) always wait for Khoa's exact-head approval.
 

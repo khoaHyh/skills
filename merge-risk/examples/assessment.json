@@ -1,0 +1,223 @@
+{
+  "title": "Release Candidate Batch Review",
+  "repo": "example-org/sample-app",
+  "generatedAt": "2026-01-15T18:00:00Z",
+  "notes": "Pre-release triage for three fictional PRs covering docs, API pagination, and session token rotation.",
+  "prs": [
+    {
+      "number": 104,
+      "url": "https://github.com/example-org/sample-app/pull/104",
+      "title": "Clarify local database setup steps in README",
+      "summary": "Updates the onboarding guide to document the required local port variable and removes a stale troubleshooting note. No runtime code or build configuration changed.",
+      "why": "New contributors hit port conflicts when starting the local compose stack without setting DB_PORT.",
+      "architecture": "Documentation-only edit confined to README.md and docs/local-dev.md.",
+      "tradeoffs": [
+        "Documents the environment variable rather than changing the default port in compose to avoid breaking existing dev setups."
+      ],
+      "options": [
+        {
+          "option": "Change the default compose port to 5433",
+          "verdict": "Rejected in PR discussion because existing local `.env` files expect 5432."
+        }
+      ],
+      "impact": "No production code paths, assets, or dependencies touched.",
+      "blastRadius": [
+        "Local developer onboarding documentation only."
+      ],
+      "lookFirst": [
+        {
+          "what": "Verify the documented port variable matches docker-compose.yml",
+          "ref": "README.md:42",
+          "why": "A typo in the variable name would leave the onboarding issue unresolved."
+        }
+      ],
+      "verdicts": {
+        "alignment": {
+          "verdict": "good",
+          "gaps": []
+        },
+        "impact": {
+          "verdict": "small",
+          "gaps": []
+        },
+        "verification": {
+          "verdict": "good",
+          "gaps": []
+        },
+        "rollback": {
+          "verdict": "low",
+          "gaps": []
+        },
+        "errorDetection": {
+          "verdict": "n/a",
+          "gaps": []
+        }
+      },
+      "sources": [
+        {
+          "label": "PR #104",
+          "url": "https://github.com/example-org/sample-app/pull/104"
+        }
+      ],
+      "unknowns": []
+    },
+    {
+      "number": 118,
+      "url": "https://github.com/example-org/sample-app/pull/118",
+      "title": "Migrate session cookies to rotating refresh tokens",
+      "summary": "Replaces long-lived signed session cookies with short-lived access tokens and a database-backed refresh token table that rotates on every refresh. Includes a schema migration dropping the legacy sessions table.",
+      "why": "Limits session replay window and allows immediate server-side revocation when a user signs out or resets their password.",
+      "architecture": "Adds a `refresh_tokens` table with a family ID column, updates auth middleware to validate access tokens and rotate refresh tokens in a transaction, and removes legacy cookie verification in the same release.",
+      "tradeoffs": [
+        "Drops the legacy `sessions` table in the same migration instead of dual-reading during rollout, simplifying code at the cost of forcing all active users to re-authenticate."
+      ],
+      "options": [],
+      "impact": "Touches core authentication middleware, cookie handling, and production user sessions across every authenticated route.",
+      "blastRadius": [
+        "Every active user session will be invalidated on deploy because legacy cookies are no longer accepted.",
+        "Concurrent tab refreshes could race on token rotation and trigger unintended family revocation if not serialized.",
+        "Background mobile clients expecting the legacy cookie format will receive 401 responses."
+      ],
+      "lookFirst": [
+        {
+          "what": "Destructive drop of legacy sessions table in migration",
+          "ref": "db/migrations/019_refresh_tokens.sql:24",
+          "why": "One-way schema change prevents a clean code revert without restoring table schema and losing sessions."
+        },
+        {
+          "what": "Concurrent refresh token reuse detection",
+          "ref": "src/auth/tokenService.ts:88",
+          "why": "Two simultaneous requests with the same refresh token revoke the entire token family without a grace window."
+        },
+        {
+          "what": "Swallowed refresh lookup error falling back to anonymous user",
+          "ref": "src/auth/middleware.ts:53",
+          "why": "Transient DB errors look like logged-out users instead of surfacing an alertable 5xx or metric."
+        }
+      ],
+      "verdicts": {
+        "alignment": {
+          "verdict": "decent",
+          "gaps": [
+            "Linked issue asks for revocable sessions but does not mention dropping the legacy table or forcing an immediate global logout."
+          ]
+        },
+        "impact": {
+          "verdict": "large",
+          "gaps": [
+            "Modifies authentication middleware, cookie parsing, and production schema in one PR.",
+            "Invalidates all live sessions immediately on deploy."
+          ]
+        },
+        "verification": {
+          "verdict": "poor",
+          "gaps": [
+            "Unit tests cover single-request rotation only; no concurrency test for parallel browser tabs.",
+            "No end-to-end verification of login, expiry, and revocation flows attached."
+          ]
+        },
+        "rollback": {
+          "verdict": "high",
+          "gaps": [
+            "Migration drops `sessions` table; rolling back application code alone fails against the migrated schema."
+          ]
+        },
+        "errorDetection": {
+          "verdict": "poor",
+          "gaps": [
+            "Middleware catches token-store errors and treats requests as unauthenticated without incrementing an error counter or logging the failure."
+          ]
+        }
+      },
+      "sources": [
+        {
+          "label": "PR #118",
+          "url": "https://github.com/example-org/sample-app/pull/118"
+        },
+        {
+          "label": "Issue #95",
+          "url": "https://github.com/example-org/sample-app/issues/95"
+        }
+      ],
+      "unknowns": [
+        "Whether mobile or third-party API clients depend on the legacy session cookie format.",
+        "Whether a phased migration was evaluated and rejected, or simply overlooked."
+      ]
+    },
+    {
+      "number": 112,
+      "url": "https://github.com/example-org/sample-app/pull/112",
+      "title": "Add cursor pagination to GET /api/orders",
+      "summary": "Adds optional `cursor` and `limit` query parameters to the orders listing endpoint while keeping offset pagination as the default fallback. Adds a composite index hint in the query builder.",
+      "why": "Deep offset queries on accounts with >50k orders caused slow page loads and database CPU spikes.",
+      "architecture": "Introduces an opaque base64 cursor encoding `(created_at, id)` in `src/orders/cursor.ts` and branches the repository query when `cursor` is provided.",
+      "tradeoffs": [
+        "Keeps legacy `page`/`offset` parameters active so existing clients remain compatible, leaving two query code paths to maintain temporarily."
+      ],
+      "options": [
+        {
+          "option": "Replace offset pagination immediately",
+          "verdict": "Deferred per issue #108 until dashboard export jobs migrate to cursor tokens."
+        }
+      ],
+      "impact": "Scoped to the orders read endpoint; default behavior unchanged when `cursor` is omitted, but malformed cursor inputs and tie-breaking on identical timestamps matter.",
+      "blastRadius": [
+        "Orders dashboard list view and CSV export callers sharing `GET /api/orders`.",
+        "Database query plan when `created_at` has ties without the secondary `id` sort key."
+      ],
+      "lookFirst": [
+        {
+          "what": "Cursor decoding and validation on untrusted query strings",
+          "ref": "src/orders/cursor.ts:19",
+          "why": "Malformed base64 or missing fields must return 400 rather than throwing an unhandled 500."
+        },
+        {
+          "what": "Limit upper-bound clamp",
+          "ref": "src/orders/controller.ts:64",
+          "why": "Ensure callers cannot pass `limit=100000` and exhaust memory."
+        }
+      ],
+      "verdicts": {
+        "alignment": {
+          "verdict": "good",
+          "gaps": []
+        },
+        "impact": {
+          "verdict": "medium",
+          "gaps": [
+            "Touches a high-traffic read endpoint; query plan regression would affect order list latency."
+          ]
+        },
+        "verification": {
+          "verdict": "decent",
+          "gaps": [
+            "Integration tests verify forward paging and invalid cursor 400s, but before/after query explain plans on a large dataset are not attached."
+          ]
+        },
+        "rollback": {
+          "verdict": "low",
+          "gaps": []
+        },
+        "errorDetection": {
+          "verdict": "decent",
+          "gaps": [
+            "Endpoint latency is monitored globally, but cursor vs. offset path is not tagged separately in metrics."
+          ]
+        }
+      },
+      "sources": [
+        {
+          "label": "PR #112",
+          "url": "https://github.com/example-org/sample-app/pull/112"
+        },
+        {
+          "label": "Issue #108",
+          "url": "https://github.com/example-org/sample-app/issues/108"
+        }
+      ],
+      "unknowns": [
+        "Production index selectivity for `(account_id, created_at DESC, id DESC)` on the largest tenants."
+      ]
+    }
+  ]
+}

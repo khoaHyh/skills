@@ -12,4 +12,4 @@ Proof: <the behavioral assertion; write or extend the test that fails without th
 Finish: end your final message with "TESTS: <exact command> -> pass|fail".
 ```
 
-Pass every installed skill that fits with its own `--skill <name>` (up to 12): Neon sees no skills otherwise. For UI, that means the design and taste skills; for proof, the repo's `verify-*` skill path above. A PR that changes a screen people use needs a `walkthrough` recording shown to Khoa before ready; you make it after the build, not Neon.
+Pass every installed skill that fits with its own `--skill <name>` (up to 12): Neon sees no skills otherwise. For UI, that means the design and taste skills; for proof, the repo's `verify-*` skill path above. A PR that changes a screen people use needs a `walkthrough` recording shown to Khoa before ready; you make it after the build, not Neon. The same goes for the PR brief: before you show Khoa a PR, judge it with `merge-risk`, and for medium or high risk show it with `pr-brief`.
