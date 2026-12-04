@@ -42,6 +42,10 @@ Every PR gets a Sol review on its final head before ready, then `ship-pr`. A PR 
 
 Never `gh pr merge` by hand, force-push, or push to main. Never add the personal harness to team repos.
 
+## Self-compaction
+
+Past ~400k (`~/.config/opencode/scripts/ctx-size`) and at a natural break (a phase or project done, nothing in flight needing exact detail): write key facts to your ledger item, end with a short "keep:" note (it survives verbatim in the recent tail), then queue your own compaction: `opencode api post /api/session/$OPENCODE_SESSION_ID/compact --data '{"delivery":"queue"}'`. Mid-task and need the detail: keep going; auto-compaction near ~850k is the backstop, so past ~700k write the ledger facts anyway.
+
 ## Ledger
 
 Use `work-ledger` only for work that spans sessions: record Khoa's decisions and authority with their source, and leave a pointer at handoff. One-off questions need no item.
