@@ -30,7 +30,7 @@ Ask, in one batch, the questions the material has not already answered: ten at m
 9. **Length and shape:** 15, 30 or 60 s; 16:9, 9:16 or 1:1.
 10. **Gates:** approve the treatment before the build (recommended), also approve a storyboard sheet before the render, or the director's cut straight through.
 
-Craft is yours, not a question: pacing, easing, palette values, type, framing, transitions and the mix.
+Craft is yours, not a question: pacing, easing, palette values, type, framing, transitions and the mix. Direct it in the words of `/film-spells`: name the spell, the moment and a number in every note.
 
 Done when `BRIEF.md` records an answer to every question, or marks it as the director's call.
 
@@ -39,14 +39,14 @@ Done when `BRIEF.md` records an answer to every question, or marks it as the dir
 `TREATMENT.md` holds:
 
 - a logline and the metaphor
-- the beat table on a 120 BPM grid: time, picture, sound
+- the beat table on a 120 BPM grid: time, picture, sound, and the spells the beat casts (from `/film-spells`, e.g. "antic, take, hold for the laugh")
 - the look: palette hexes and faces
 - the sound plan
 - the facts list, with each number's source
 
 Follow [references/story.md](references/story.md). When the brief names a reference (a creator, a site, a video), study it first with [references/research.md](references/research.md) and list the techniques you're taking. Present the treatment at the gate the brief chose.
 
-Done when every beat is an action inside the metaphor, every on-screen claim traces to a source, and the person has approved where the brief gates it.
+Done when every beat is an action inside the metaphor and names the spells it casts, every on-screen claim traces to a source, and the person has approved where the brief gates it.
 
 ## 4. Scaffold
 
@@ -88,8 +88,9 @@ Snapshot every beat's midpoint, plus 0.1 s before and 0.2 s after each cut (`npx
 - things re-entering the frame
 - props covering a name
 - a dead first frame
+- a beat that doesn't cast the spells its treatment row lists
 
-Fix, then re-snapshot what changed.
+Name each fix in spell words ("no antic before the throw", "steps on the laugh"), then re-snapshot what changed.
 
 `npx hyperframes check` reports `first_frame_empty` and `dead_stretch` on every single-clock film, whatever it shows. Trust the snapshots for those two and fix every other finding.
 
