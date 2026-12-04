@@ -1,6 +1,6 @@
 # Neon packet template
 
-Neon edits files and runs commands inside agy's terminal sandbox: tests, builds, linters, and package scripts in its worktree, with no network and no reads outside the worktree. It can't push, use `gh`, merge, or commit; `neon --test` re-checks your proof command and `--commit` commits after it. Install dependencies in the worktree before launch. Keep each packet to one slice.
+Neon edits files and runs commands inside agy's terminal sandbox: tests, builds, linters, and package scripts in its worktree, with no network and no reads outside the worktree. It can't push, use `gh`, merge, or commit; `neon --test` re-checks your proof command and `--commit` commits after it. It also has no Docker, no database or other services, and no git (a linked worktree's git metadata sits outside the sandbox). Headless runs auto-deny any command outside the sandbox and can end the run with no edits. So the packet's proof must run without those (unit tests, typecheck, lint), and must tell Neon not to run Docker, database-backed suites or git; you run those outside Neon. Install dependencies in the worktree before launch. Keep each packet to one slice.
 
 ```text
 Outcome: <the one change, in plain words, and why>
