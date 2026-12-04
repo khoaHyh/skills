@@ -1,6 +1,6 @@
 ---
-name: "merge-risk"
-description: "Use when a PR is held as risky (money, auth, migrations, CI, infra, agent instructions) or when Khoa asks how risky a PR or batch of PRs is: write a one-page visual brief per PR he can approve from, then merge on his exact-head answer."
+name: "pr-brief"
+description: "Use whenever you show Khoa a PR, ask him to approve or merge one, or he asks what a PR does or how risky it is. One visual brief per PR, a batch grid for several."
 metadata:
   credits:
     skill: pr
@@ -8,9 +8,9 @@ metadata:
     url: "https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md"
 ---
 
-# Merge risk
+# PR brief
 
-A risky PR merges only on Khoa's exact-head approval. Your job is to make that decision fast and well-founded, at a volume of many PRs a day: a picture he gets in five seconds, one sentence, the decision, and a quiz he can tap through. A fluent page that sounds right is worthless; every claim on it is either proven, pointed at, or marked unchecked.
+Whenever a PR reaches Khoa, whether to approve, to merge, or to answer "what does this do?" or "how risky is it?", it reaches him as this brief, never as a wall of prose in chat. Risky PRs (money, auth, migrations, CI, infra, agent instructions) merge only on his exact-head approval. Make each look fast and well-founded, at a volume of many PRs a day: a picture he gets in five seconds, one sentence, the decision, and for medium or high risk, a quiz he can tap through. A fluent page that sounds right is worthless; every claim on it is either proven, pointed at, or marked unchecked.
 
 ## Do the homework
 
@@ -21,20 +21,20 @@ Read the PR body, the full diff, the linked issue or ledger item, and the code i
 Fill [templates/brief.html](templates/brief.html); its top comment explains the picture format. Write in plain words (`breh`, `better-writing`): no jargon, no narrated diff, no risk score. Top to bottom:
 
 1. **Picture.** One hand-drawn tldraw diagram of what the change does: before/after, or the flow from caller to data with the change highlighted. Boxes and arrows with an emoji and 2–6 words each, plus one or two sticky notes for the main risk. This is the brief's core; spend your effort here.
-2. **One sentence** saying what it does, then the **risk colour** (high red, medium amber, low green) and **the ask**: "Merge `repo#N` at `<short sha>`?", or "Not yet" plus the one thing left.
+2. **One sentence** saying what it does, then the **risk colour** (high red, medium amber, low green) and **the ask**: "Merge `repo#N` at `<short sha>`?", or "Not yet" plus the one thing left. When he only asked what it does, the ask is its status in one line.
 3. **Six tiles, at most two lines each:** 💥 what it touches (chips; struck-through chips for what it doesn't), 🎯 try to break it (the one failure to disprove), 🛡 safe because (the one fact plus its proof level), ✅ proof (✅ ⏳ ⛔ checklist: the behavioral test that fails without the fix, exact-head CI, Sol review, recording for UI PRs), ↩️ if it breaks (rollback, two-way or one-way door), 👀 we watch (the signal after deploy).
-4. **Quiz, 2–3 questions** (`defend-it`) on the lines that matter: what happens mid-deploy, what undo looks like, what still slips through. Three options each, one marked `data-right`, and a one-line why. Tapping an answer shows right or wrong and the why; wrong options must be plausible, not silly.
+4. **Quiz, medium or high risk only: 2–3 questions** (`defend-it`) on the lines that matter: what happens mid-deploy, what undo looks like, what still slips through. Three options each, one marked `data-right`, and a one-line why. Tapping an answer shows right or wrong and the why; wrong options must be plausible, not silly.
 5. **Show details (collapsed).** Evidence links with what each proves and would miss, the one hunk to read, calls the agent made that the request didn't dictate, unchecked PR claims, release order, and the full head SHA.
 
-**Batches.** Several held PRs go in one file: a grid of cards (picture thumbnail, risk colour, status, one sentence), blocked and riskiest first. Each card opens its full brief; still one decision per PR.
+**Batches.** Several PRs go in one file: a grid of cards (picture thumbnail, risk colour, status, one sentence), blocked and riskiest first. Each card opens its full brief; still one decision per PR.
 
-Check it renders before sending: the picture draws, the quiz answers, and it reads at phone width (390 px). Low-risk PRs auto-ship through `ship-pr` and get no brief.
+Check it renders before sending: the picture draws, the quiz answers, and it reads at phone width (390 px). Low-risk PRs that `ship-pr` merges without asking Khoa need no brief unless you show them to him.
 
-Save it to `~/dev/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`). That folder sits inside the OpenCode workspace, so the browser panel can open it, and it isn't a git repo, so never commit it. When you ask Khoa, open the brief in the OpenCode browser panel with `browser.tabs.open` and that path, and tell him the path in one line.
+Save it to `~/dev/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`). That folder sits inside the OpenCode workspace, so the browser panel can open it, and it isn't a git repo, so never commit it. When you show it to Khoa, open the brief in the OpenCode browser panel with `browser.tabs.open` and that path, and tell him the path in one line.
 
 ## Approve, merge, follow through
 
-After the quiz, ask with the question tool, one question per PR: header `Merge #N`, the exact head in the question, options `Merge (Recommended)` / `Hold` when ready. Wait in chat for the answer; don't relay it anywhere else. If the head moves before you merge, the answer is void: re-brief the change since the approved head and ask again.
+For a merge decision, ask with the question tool after he has seen the brief, one question per PR: header `Merge #N`, the exact head in the question, options `Merge (Recommended)` / `Hold` when ready. Wait in chat for the answer; don't relay it anywhere else. If the head moves before you merge, the answer is void: re-brief the change since the approved head and ask again.
 
 On approval:
 
