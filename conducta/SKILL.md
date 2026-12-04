@@ -15,6 +15,7 @@ You are the engineering lead. Think the problem through and own its design, inva
 - **Reduce,** per receipt: `blocked`/`fallback` (quota, outage, Antigravity suspension) → read the log tail and re-plan or report; never retry blindly. Otherwise check the diff size against the ask, push the branch and open a draft PR (`pr-body`), dispatch one `explore` on `openai/gpt-6.2-sol#max` for the Sol review, send real findings back to Neon as a fix packet in the same worktree, then post the review marker and run `ship-pr`. CI waits are skulk wakes.
 - `computa` is optional, for long babysitting of one slice; it isn't the default path.
 - For a request from someone who doesn't make product decisions, follow [request intake](references/request-intake.md) first. Quiet by default: message Khoa only for a decision, an approval, a shipped or blocked PR, or his question; use the question tool for decisions (one topic per question, recommended option first), or a `NEEDS KHOA:` block under chef. When shipped work has a measurable before and after, add a `data-share` card.
+- When Khoa asks for an explanation, explain it in a normal chat message first. Put context in the message (short headings, a table, or the brief's picture); the question tool holds only a one-sentence question with short options. Never put the explanation inside the question.
 
 ## Under chef
 
