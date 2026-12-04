@@ -10,25 +10,25 @@ metadata:
 
 # Merge risk
 
-A risky PR merges only on Khoa's exact-head approval. Your job is to make that decision fast and well-founded: one page per PR that he can read in two minutes and that tells him what to try to disprove. A fluent page that sounds right is worthless; every claim on it is either proven, pointed at, or marked unchecked.
+A risky PR merges only on Khoa's exact-head approval. Your job is to make that decision fast and well-founded, at a volume of many PRs a day: a picture he gets in five seconds, one sentence, the decision, and a quiz he can tap through. A fluent page that sounds right is worthless; every claim on it is either proven, pointed at, or marked unchecked.
 
-## Build the brief
+## Do the homework
 
-Read the PR body, the full diff, the linked issue or ledger item, and the code it touches (callers, the transaction or job it runs in, the data it writes). If you built the change, have a fresh `explore` read the diff and the request and write the restatement and the invariant without seeing your summary, then reconcile.
+Read the PR body, the full diff, the linked issue or ledger item, and the code it touches (callers, the transaction or job it runs in, the data it writes). If you built the change, have a fresh `explore` read the diff and the request and write the restatement and the invariant without seeing your summary, then reconcile. Use `blast-radius` for what it could break beyond the diff and the one fact it's safe because of, proved as far as is cheap: *stated*, *pointed at* (`file:line`), *walked*, *ran*, or *reproduced*. Any change that weakens CI, tests, or security controls is blocked, not ready.
 
-Fill [templates/brief.html](templates/brief.html), one `<article>` per PR. For a batch, one file: blocked and highest-impact PRs first, still one decision per PR. Sections:
+## Write the brief: picture first, little prose
 
-1. **Decision.** In your own words: the problem, the root intent behind the request, what changes, and what must not change. Why this fix in one or two lines; name an alternative only when it settles a real choice.
-2. **Scope and blast radius.** Affected users, services, and data, including what grep won't show (wire formats, DB columns, jobs, flags, other repos). Add one small flow diagram (inline SVG or an ordered list of boxes) only for cross-system changes.
-3. **Invariant and main risk.** The business rule or invariant the change must keep, and the one failure a reviewer should try to disprove. Find the one fact the change is safe because of and say how far you proved it: *stated*, *pointed at* (`file:line`), *walked* (the bad case can't be reached), *ran* (a script or test calls the real code), or *reproduced* in the running app. Mark anything weaker as unproven.
-4. **Evidence.** The exact head SHA, the behavioral test that matters (it must fail without the fix), the exact-head CI run, any real-path check, and the Sol review. For each check, one line on what it proves and one defect it would still miss. Name the gaps. Evidence is proportional to the change's effect, not its size. A PR that changes a screen people use includes its `walkthrough` recording of the changed flow here; never a recording by default for backend changes.
-5. **Review focus.** The single critical path or diff hunk to read, as a link. List decisions the agent made that the request didn't dictate (defaults, scope cuts, error paths) and any PR-body claim still unchecked.
-6. **Release and recovery.** Deploy or migration caveats and ordering, the rollback (and whether it's a one-way door), the signal that would show it broke, and who watches it (you, after merge).
-7. **Status.** Ready or blocked, and the exact question: "Merge `OWNER/REPO#N` at `<sha>`?"
+Fill [templates/brief.html](templates/brief.html); its top comment explains the picture format. Write in plain words (`breh`, `better-writing`): no jargon, no narrated diff, no risk score. Top to bottom:
 
-Leave out risk scores, narrated diffs, and essays on alternatives. Any change that weakens CI, tests, or security controls is blocked, not ready.
+1. **Picture.** One hand-drawn tldraw diagram of what the change does: before/after, or the flow from caller to data with the change highlighted. Boxes and arrows with an emoji and 2–6 words each, plus one or two sticky notes for the main risk. This is the brief's core; spend your effort here.
+2. **One sentence** saying what it does, then the **risk colour** (high red, medium amber, low green) and **the ask**: "Merge `repo#N` at `<short sha>`?", or "Not yet" plus the one thing left.
+3. **Six tiles, at most two lines each:** 💥 what it touches (chips; struck-through chips for what it doesn't), 🎯 try to break it (the one failure to disprove), 🛡 safe because (the one fact plus its proof level), ✅ proof (✅ ⏳ ⛔ checklist: the behavioral test that fails without the fix, exact-head CI, Sol review, recording for UI PRs), ↩️ if it breaks (rollback, two-way or one-way door), 👀 we watch (the signal after deploy).
+4. **Quiz, 2–3 questions** (`defend-it`) on the lines that matter: what happens mid-deploy, what undo looks like, what still slips through. Three options each, one marked `data-right`, and a one-line why. Tapping an answer shows right or wrong and the why; wrong options must be plausible, not silly.
+5. **Show details (collapsed).** Evidence links with what each proves and would miss, the one hunk to read, calls the agent made that the request didn't dictate, unchecked PR claims, release order, and the full head SHA.
 
-**Teach, then quiz (medium or high risk).** Lead the brief by teaching the change: use `blast-radius` for what it could break beyond the diff and the one fact it's safe because of, proved as far as is cheap. After Khoa reads it, run a very short `defend-it` quiz, 2–3 questions on the consequential lines, so he understands the change before he OKs it. Low-risk PRs auto-ship through `ship-pr` and get neither.
+**Batches.** Several held PRs go in one file: a grid of cards (picture thumbnail, risk colour, status, one sentence), blocked and riskiest first. Each card opens its full brief; still one decision per PR.
+
+Check it renders before sending: the picture draws, the quiz answers, and it reads at phone width (390 px). Low-risk PRs auto-ship through `ship-pr` and get no brief.
 
 Save it to `~/.local/share/pr-briefs/<yyyy-mm-dd>-<repo>-<n>.html` (or `-batch.html`), run `open <path>`, and tell Khoa the path in one line.
 
