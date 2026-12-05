@@ -1,7 +1,6 @@
 ---
 name: subtract
 description: Simplify a codebase or selected changes while preserving required behavior, or prune a finished implementation or PR back to the minimum durable change for its agreed problem.
-disable-model-invocation: true
 ---
 
 # Subtract
