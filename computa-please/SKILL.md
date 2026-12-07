@@ -11,7 +11,7 @@ Follow `ground-rules` for scope, authority, and proof. This skill owns the build
 ## Build
 
 - Work in a task worktree (`worktrees`); stage only task-owned changes. A clear request needs no interview or spec.
-- Neon builds: hand bounded implementation packets to `agy` through `computa-agy.py` from the checkout root, then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits.
+- Neon builds: run `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --test '<cmd>' --commit '<msg>'` with a packet from conducta's neon-packet template (the same command a conductor's swarm script runs), then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits.
 - Fix root causes at their owning layer with evidence. A temporary unblock ships only as its own labeled change linking the real fix.
 - Before building auth, testing, CI, or integration machinery, check the vendor's current documented path with `find-docs`.
 - Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
