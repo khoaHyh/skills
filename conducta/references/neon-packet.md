@@ -8,7 +8,7 @@ Design and invariants: <what must stay true; the seam to change; what not to tou
 Files: <paths to change or read first, absolute under the checkout>
 Repo skills to read and follow: <.agents/skills/<name>/SKILL.md paths, e.g. the matching verify-* or web-first-design; or none>
 Constraints: smallest durable change; root cause, not a band-aid; no personal tooling in team repos; keep money, auth, migration, and CI changes out unless this slice is exactly that.
-Proof: <the behavioral assertion; write or extend the test that fails without the change>. Run <the repo's relevant test command> before and after the change, fix every failure, and re-run until it passes before handing back.
+Proof: <the behavioral assertion; write or extend the test that fails without the change>. Run <the repo's relevant test command> before and after the change, fix every failure, and re-run until it passes before handing back. In platform, the relevant command always ends with `pnpm run --silent knip && NODE_OPTIONS=--max-old-space-size=4096 pnpm build:pr-ready --until=routes && NODE_OPTIONS=--max-old-space-size=4096 pnpm verify:pr --prebuilt --checks=typecheck` (Knip before the build; built output skews it).
 Finish: end your final message with "TESTS: <exact command> -> pass|fail".
 ```
 
