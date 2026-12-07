@@ -19,7 +19,7 @@ Follow `ground-rules` for scope, authority, and proof. This skill owns the build
 
 **Pick skills before building.** Scan every installed skill (your skill list, which covers the personal skills repo and dotfiles) and the repo's own `.agents/skills/`, and use every one that fits the change: for UI, all the design and taste skills that apply; for proof, the repo's matching `verify-*` skill. Neon sees no skills on its own, so pass each chosen installed skill with its own `--skill <name>` on `computa-agy.py` (up to 12), and name each repo skill's `.agents/skills/<name>/SKILL.md` path in the packet for Neon to read and follow.
 
-Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `subtract` (simplify, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
+Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `simplify` (delete concepts, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
 
 ## Prove
 
