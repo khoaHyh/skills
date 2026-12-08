@@ -25,13 +25,13 @@ Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed 
 
 Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR, following the repo's matching `verify-*` skill when there is one. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
 
-## Sol review (once per PR, before ready)
+## Sol review (before ready, at most 2 rounds)
 
-Skip it for docs-, lockfile-, or test-only diffs under about 50 lines. Otherwise run it exactly as [references/sol-review.md](references/sol-review.md) says: its prompt (must fix, nice to have, confidence 1–5) with the diff, head, intent and rules, plus the last reviewed head and its findings on a re-review.
+Every PR gets one, run exactly as [references/sol-review.md](references/sol-review.md) says: its prompt (must fix tagged P0–P3, nice to have, confidence 1–5) with the diff, head, intent and rules, plus the last reviewed head and its findings on round 2. Hard cap: 2 Sol rounds per PR: no third round, no confirmation pass, and never ask Khoa for one.
 
-Send Neon only the must-fix items, as a minimal fix packet: fix only the cited `file:line`, add at most one focused test per finding, and touch nothing else. List nice-to-haves in the PR; never send them unless Khoa or the conductor picks one. Reject a fix diff much larger than its finding. Note any disagreement in one line.
+Think critically about each finding rather than taking them all: always fix P0 and P1; fix P2/P3 only when you judge it worth it, and note why in one line when you don't. Fix packets cite the `file:line` and the failure, fix only that in the smallest way, add at most one focused test per finding, and touch nothing else. Never send nice-to-haves unless Khoa or the conductor picks one. If the PR has grown more than 2× since its first reviewed head, show the conductor the growth before round 2.
 
-At most 2 Sol rounds per PR. If the PR has grown more than 2× since its first reviewed head, stop and show the conductor the growth before another round. If you push again after the review, give the new commits a delta review (within the 2 rounds) before shipping. Report code lines and test lines separately in receipts and the PR body. Post one PR comment per reviewed head in the reference's format; `ship-pr` merges only on its `clean` marker for the exact head.
+Post one PR comment per reviewed head in the reference's format, with its `round` and highest open severity. After the final round (round 2, or round 1 if clean), `ship-pr` merges unless an open finding on the exact head is P1 or higher. If you push fixes after round 2, post the reference's `sol-fixes:v1` note for the new head instead of another review. Report code lines and test lines separately in receipts and the PR body.
 
 Never put local filesystem paths, scratch paths, session IDs or personal-tool names in a PR body or comment. Evidence goes on GitHub itself: attach screenshots and short clips with `gh pr comment <N> --attach <file>` (gh 2.99+), or link a CI artifact. If it can't be uploaded, describe what was shown in one line and leave the path out.
 
@@ -47,7 +47,7 @@ python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
 | --- | --- | --- |
 | 0 `merged` | Merged at the exact head | Follow it through deploy (below). |
 | 3 `wait` | CI pending, branch just updated from main, or main red | Schedule a skulk wake on the PR checks and rerun. |
-| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review). Report `risky` and admin-enforced holds to the conductor, who judges it with `merge-risk` and briefs Khoa with `pr-brief` for medium or high risk. |
+| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review, `sol-p1-open`). For `approved-head-behind`, don't update the branch; re-run failed jobs with `gh run rerun <id> --failed`, never close/reopen. Report `risky` and admin-enforced holds to the conductor, who judges it with `merge-risk` and briefs Khoa with `pr-brief` for medium or high risk. |
 
 Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. `ship-pr` works in any of Khoa's repos and names the repo; risky paths (including Terraform and IaC) always wait for Khoa's exact-head approval.
 

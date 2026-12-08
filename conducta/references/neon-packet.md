@@ -12,7 +12,7 @@ Proof: <the behavioral assertion; write or extend the test that fails without th
 Finish: end your final message with "TESTS: <exact command> -> pass|fail".
 ```
 
-**Review fix packets** carry only Sol's must-fix items: for each, the `file:line`, the concrete failure, and "fix only this, in the smallest way; add at most one focused test; touch nothing else". Never send nice-to-haves unless Khoa or you picked one. Reject a fix diff much larger than its finding.
+**Review fix packets** carry Sol's P0/P1 must-fix items and any P2/P3 you judge worth fixing: for each, the `file:line`, the concrete failure, and "fix only this, in the smallest way; add at most one focused test; touch nothing else". Never send nice-to-haves unless Khoa or you picked one. Reject a fix diff much larger than its finding.
 
 Never put local filesystem paths, scratch paths, session IDs or personal-tool names in anything Neon writes into the repo, a PR body or a comment.
 
