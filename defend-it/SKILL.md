@@ -67,7 +67,7 @@ Once the user has finished reading, ask every item in one numbered message, each
 - **Blast radius**: "What else calls this, and does it still behave?"
 - **Trace**: walk one input through the logic, state by state.
 
-The defense is open book on the artifact: they may read it, but not run it, and they may not use an agent, a summary or the key. After the answers, collect a confidence rating for every item in one question-tool call, on a scale from 1 (guessing) to 5 (certain), with no option marked recommended. Retries get rated the same way.
+The defense is open book on the artifact: they may read it, but not run it, and they may not use an agent, a summary or the key. After the answers, collect a confidence rating for every item in one plain-Markdown message, on a scale from 1 (guessing) to 5 (certain), with no option marked recommended. Retries get rated the same way.
 
 Done when every item has an answer and a confidence.
 

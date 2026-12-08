@@ -16,7 +16,8 @@ Edit the canonical source first; synchronize installed copies only through the a
 - Edit first-party skills only in `~/dev/skills`, then publish to `khoaHyh/skills` and sync with `npx skills update`. Never edit the installed copies in macOS-dots.
 - Keep each skill in `<skill-name>/SKILL.md`; the frontmatter `name` must match the directory.
 - Edit in `~/dev/skills` on `main`, with no worktree or PR.
-- Until explicit publication approval, leave changes uncommitted and unpublished in this source checkout; do not overwrite installed copies for review.
+- Factory work under Khoa's standing grant (ledger `factory-simplification`) counts as publication approval; `t3-ship` and `t3-orchestrator` stay local and unpublished.
+- Otherwise, until explicit publication approval, leave changes uncommitted and unpublished in this source checkout; do not overwrite installed copies for review.
 - Only after explicit publication approval, commit/push and sync through the consumer's established `npx skills` workflow, preserving lockfile attribution.
 
 ## Verification
