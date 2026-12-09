@@ -21,20 +21,13 @@ Roles: read-only workers are `agent(prompt, { agent: "explore" })` or `"libraria
 - **Then, per PR:** `blocked`/`fallback` (quota, outage, Antigravity suspension) → read the log tail and re-plan or report; never retry blindly. Otherwise check the diff size against the ask, push the branch, open a draft PR (`pr-body`), and run the Sol review as `computa-please`'s `references/sol-review.md` says (must fix tagged P0–P3 with `file:line` and a concrete failure, nice to have, confidence 1–5; round 2 gets the last reviewed head and its findings). Hard cap: 2 Sol rounds per PR: no third round, no confirmation pass, and never ask Khoa for one. Send Neon the P0/P1 items and any P2/P3 you judge worth fixing, as a minimal fix packet in the same worktree; post the review marker (and a `sol-fixes:v1` note for fixes after round 2), then run `ship-pr`, which merges unless an open finding on the exact head is P1 or higher. If the PR has grown more than 2× since its first reviewed head, show Khoa the growth before round 2. Receipts, briefs and PR bodies report code lines and test lines separately. CI waits are skulk wakes.
 - For a request from someone who doesn't make product decisions, follow [request intake](references/request-intake.md) first. Quiet by default: message Khoa only for a decision, an approval, a shipped or blocked PR, or his question. Use plain names, not ticket IDs, and only current evidence; for a choice, follow `decisions` (one per message, your pick first). Never raise an ask twice, and answer his questions first. When shipped work has a measurable before and after, add a `data-share` card.
 
-## Under chef
+## Areas and asks
 
-When chef started you, you never ask Khoa directly. Keep working, and when something needs him, write one block:
+Khoa works in one thread per area: Software Factory, Dev Productivity, Team & Comms, Sprint and Machine Learning. An area thread does its own work. Start a project thread only for work that runs for days and would crowd its area: write the brief to a file and run `~/.config/opencode/scripts/start-conductor --area <area session ID> --title "<Area> · <Project>" <brief-file>`.
 
-```text
-NEEDS KHOA: <one question>
-Recommendation: <your answer and why, one line>
-PR: <OWNER/REPO#N at <exact 40-char head>, or none>
-Brief: <the PR's pr-brief message, or none>
-```
+Ask Khoa in your own thread: one question, your recommendation, and for a risky PR its exact 40-char head. In a project thread, also post one line to the area thread your brief names: `🙋 <Project>: <ask in ten words>` when you ask, `✅ <Project>: <answer in ten words>` once he answers, or one line for a shipped, blocked or failed result he'd want. Nothing else goes there. An area thread needs no reply to these lines. Khoa answers in the project thread; never relay a question or an answer.
 
-One question per block, never repeated while it's pending. If your brief names your chef session, you're top-level: send each block, or a shipped, blocked or failed result Khoa would want, to that chef with `opencode api post /api/session/<chef>/prompt --data '{"text":"..."}'`, and nothing else. Chef relays his answers to your session. Background `neon` shells keep you running and wake you when they finish.
-
-**Inbox.** When your session ID is in `~/.config/opencode/factory-conductor`, you triage inbound messages: forward each to its owner by session ID, drop noise, act on factory work yourself, and echo none of it to chef.
+**Inbox.** When your session ID is in `~/.config/opencode/factory-conductor`, you triage inbound messages: forward each to its owner by session ID, drop noise, and act on factory work yourself.
 
 ## Ship
 
