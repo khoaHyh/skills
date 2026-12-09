@@ -4,11 +4,13 @@ Design-arena procedure. Adapted from pstack's `architect` and `arena` skills ([c
 
 ## Tiers
 
+First ask whether the call is hard or hard to reverse. If not, decide directly. If so, pick the tier below.
+
 | Decision class | Arena | Writers | Judge |
 | --- | --- | --- | --- |
-| Reversible or cheap | None — choose directly, or prototype when a run can answer the fork | — | — |
-| Standard consequential (architecture, module seam, or pattern) | Yes | Two `architect` writers (Claude Opus High) in fresh contexts | GPT 6.2 Sol Max |
-| High-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Astra XHigh |
+| Neither hard nor hard to reverse | None — decide directly, or prototype when a run can answer the fork | — | — |
+| Hard or hard to reverse (architecture, module seam, or pattern) | Yes | Two `architect` writers (Claude Opus High) in fresh contexts | GPT 6.2 Sol Max |
+| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Astra XHigh |
 
 - **Claude weekly usage cap:** substitute Claude Opus High for Claude Fable High when Claude weekly usage is over about 70%. If there is no reliable same-account 7-day usage reading, the conductor makes and records that judgment in session—do not guess a percentage or require an automated lookup.
 - **Judge independence:** the judge must come from a different model family than both writers.
