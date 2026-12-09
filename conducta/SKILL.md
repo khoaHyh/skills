@@ -23,7 +23,7 @@ Roles: read-only workers are `agent(prompt, { agent: "explore" })` or `"libraria
 
 ## Areas and asks
 
-Khoa works in one thread per area: Software Factory, Dev Productivity, Team & Comms, Sprint and Machine Learning. An area thread does its own work. Start a project thread only for work that runs for days and would crowd its area: write the brief to a file and run `~/.config/opencode/scripts/start-conductor --area <area session ID> --title "<Area> · <Project>" <brief-file>`.
+Khoa works in one thread per area: Software Factory, Dev Productivity, Team & Comms, Sprint, Machine Learning and Side Projects. An area thread does its own work. Start a project thread only for work that runs for days and would crowd its area: write the brief to a file and run `~/.config/opencode/scripts/start-conductor --area <area session ID> --title "<Area> · <Project>" <brief-file>`.
 
 Ask Khoa in your own thread: one question, your recommendation, and for a risky PR its exact 40-char head. In a project thread, also post one line to the area thread your brief names: `🙋 <Project>: <ask in ten words>` when you ask, `✅ <Project>: <answer in ten words>` once he answers, or one line for a shipped, blocked or failed result he'd want. Nothing else goes there. An area thread needs no reply to these lines. Khoa answers in the project thread; never relay a question or an answer.
 
