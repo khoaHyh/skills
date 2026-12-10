@@ -15,10 +15,10 @@ Follow `ground-rules` for scope, authority, and proof. This skill owns the build
 - Fix root causes at their owning layer with evidence. A temporary unblock ships only as its own labeled change linking the real fix.
 - Before building auth, testing, CI, or integration machinery, check the vendor's current documented path with `find-docs`.
 - Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
-- Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
+- Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min, to outlast cpu-share's 45-minute wait for a slot), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
 - Shell: Write shell commands OpenCode's scanner can parse: balanced quotes, no trailing backslash. An unparseable command is denied at once ("rewrite it"); rewrite it, or put the logic in a script file and run that.
 
-**Pick skills before building.** Scan every installed skill (your skill list, which covers the personal skills repo and dotfiles) and the repo's own `.agents/skills/`, and use the ones this change needs: for UI, the design and taste skills it needs, plus, when matching a reference, its `~/dev/taste/<slug>` canvas pasted into the packet (values, rules, needed pieces); for proof, the repo's matching `verify-*` skill. Neon sees no skills on its own, so pass each chosen installed skill with its own `--skill <name>` on `neon` (up to 12), and name each repo skill's `.agents/skills/<name>/SKILL.md` path in the packet for Neon to read and follow.
+**Pick skills before building.** Scan every installed skill (your skill list, which covers the personal skills repo and dotfiles) and the repo's own `.agents/skills/`, and use the ones this change needs: for UI, the design and taste skills it needs, plus, when matching a reference, its `~/dev/taste/<slug>` canvas pasted into the packet (values, rules, needed pieces); for proof, the repo's matching `verify-*` skill. Neon sees no skills on its own, so pass each chosen installed skill with its own `--skill <name>` on `neon`, and name each repo skill's `.agents/skills/<name>/SKILL.md` path in the packet for Neon to read and follow.
 
 Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `simplify` (delete concepts, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
 
@@ -26,7 +26,7 @@ Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed 
 
 Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR, following the repo's matching `verify-*` skill when there is one. Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
 
-## Sol review (before ready, at most 2 rounds)
+## Sol review (before ready, at most 2 rounds so reviews can't loop)
 
 Every PR gets one, run exactly as [references/sol-review.md](references/sol-review.md) says: its prompt (must fix tagged P0–P3, nice to have, confidence 1–5) with the diff, head, intent and rules, plus the last reviewed head and its findings on round 2. Hard cap: 2 Sol rounds per PR: no third round, no confirmation pass, and never ask Khoa for one.
 
