@@ -1,6 +1,6 @@
 # Sol review
 
-Dispatch one read-only `explore` with `model: "openai/gpt-6.2-sol#max"`. Give it the base-to-head diff, the head SHA, the PR's intent or linked issue, and the applicable `AGENTS.md` and rules. On a re-review, also give it the last reviewed head and that review's findings. Hard cap: 2 rounds per PR (round 2 reviews the fixes and anything new); never a third.
+Dispatch one read-only `explore` with `model: "openai/gpt-6.2-sol#max"`. Give it the base-to-head diff, the head SHA, the PR's intent or linked issue, and the applicable `AGENTS.md` and rules. On a re-review, also give it the last reviewed head and that review's findings. Hard cap: 2 rounds per PR (round 2 reviews the fixes and anything new); never a third. On a risky PR (money, auth, migrations, CI, infra, agent instructions), round 1 also runs the same prompt on `claude-agent/fable#high`; both reviews' findings go into one fix packet. The marker and ship-pr's gate stay Sol's.
 
 ## Prompt
 

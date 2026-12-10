@@ -9,12 +9,11 @@ First ask whether the call is hard or hard to reverse. If not, decide directly. 
 | Decision class | Arena | Writers | Judge |
 | --- | --- | --- | --- |
 | Neither hard nor hard to reverse | None — decide directly, or prototype when a run can answer the fork | — | — |
-| Hard or hard to reverse (architecture, module seam, or pattern) | Yes | Two `architect` writers (Claude Opus High) in fresh contexts | GPT 6.2 Sol Max |
-| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Astra XHigh |
+| Hard or hard to reverse (architecture, module seam, or pattern) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Sol Max |
+| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable XHigh, Claude Opus High | GPT 6.2 Astra XHigh |
 
-- **Claude weekly usage cap:** substitute Claude Opus High for Claude Fable High when Claude weekly usage is over about 70%. If there is no reliable same-account 7-day usage reading, the conductor makes and records that judgment in session—do not guess a percentage or require an automated lookup.
 - **Judge independence:** the judge must come from a different model family than both writers.
-- **Pin and record separately:** pin the chosen tier before launching writers. Record the tier, any Fable-to-Opus conductor judgment, and the resolved model + effort per role in session, kept separate from the blind brief.
+- **Pin and record separately:** pin the chosen tier before launching writers. Record the tier and the resolved model + effort per role in session, kept separate from the blind brief.
 
 ## Frame
 
@@ -48,7 +47,7 @@ Verify the judge is from a different model family than every writer in the run.
 
 ## Decide
 
-Keep the selected tier and report any missing, blocked, or unusable route. Do not fall back to a different model beyond the Claude usage guard.
+Keep the selected tier and report any missing, blocked, or unusable route. Do not fall back to a different model.
 
 - **Same pick:** adopt that base. Graft at most two parts from the other candidate or the judge's sketch, rewritten so the result follows one design.
 - **Split with primary:** write the one fact or assumption the primary and judge disagree on. Settle it with a prototype or probe when a run can; otherwise ask the user with a recommendation. Do not run debate rounds.
@@ -78,4 +77,4 @@ During implementation, the same workaround in unrelated places, escape hatches n
 
 ## Routing
 
-Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.2-astra#xhigh`.
+Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `claude-agent/fable#xhigh`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.2-astra#xhigh`.
