@@ -13,6 +13,7 @@ First ask whether the call is hard or hard to reverse. If not, decide directly. 
 | Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable XHigh, Claude Opus High | GPT 6.2 Astra XHigh |
 
 - **Judge independence:** the judge must come from a different model family than both writers.
+- **Claude weekly meter:** stop starting new Fable work once the weekly Claude meter passes 70% used, because Fable draws from the same weekly pool faster and Opus needs the rest to keep every thread running until reset. Past 70%, use Claude Opus High in Fable's seat.
 - **Pin and record separately:** pin the chosen tier before launching writers. Record the tier and the resolved model + effort per role in session, kept separate from the blind brief.
 
 ## Frame
