@@ -10,7 +10,7 @@ First ask whether the call is hard or hard to reverse. If not, decide directly. 
 | --- | --- | --- | --- |
 | Neither hard nor hard to reverse | None — decide directly, or prototype when a run can answer the fork | — | — |
 | Hard or hard to reverse (architecture, module seam, or pattern) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Sol Max |
-| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable XHigh, Claude Opus High | GPT 6.2 Astra XHigh |
+| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable XHigh, Claude Opus High | GPT 6.3 Astra XHigh |
 
 - **Judge independence:** the judge must come from a different model family than both writers.
 - **Claude weekly meter:** stop starting new Fable work once the weekly Claude meter passes 70% used, because Fable draws from the same weekly pool faster and Opus needs the rest to keep every thread running until reset. Past 70%, use Claude Opus High in Fable's seat.
