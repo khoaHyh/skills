@@ -78,4 +78,4 @@ During implementation, the same workaround in unrelated places, escape hatches n
 
 ## Routing
 
-Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `claude-agent/fable#xhigh`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.2-astra#xhigh`.
+Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `claude-agent/fable#xhigh`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.3-astra#xhigh`.
