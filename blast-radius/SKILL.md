@@ -5,8 +5,6 @@ description: "Find what a change could break somewhere else before it ships, bey
 
 # Blast radius
 
-Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
-
 Reading the code tells you what it does. Blast radius tells you what it breaks somewhere else.
 
 Listing the callers is not the job. The agent can grep those in a second. The job is the breakage grep won't show you.
@@ -45,5 +43,3 @@ Step 4 is usually one small script that imports the same library the app ships a
 - **Before you merge.** The cheapest test or repro that catches the real bug, including the script you wrote.
 
 Cite real code, and strip anything private before it goes anywhere public.
-
-**Reply:** the writeup above, with the one safety fact either proven or marked unproven.
