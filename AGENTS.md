@@ -20,6 +20,10 @@ Edit the canonical source first; synchronize installed copies only through the a
 - Otherwise, until explicit publication approval, leave changes uncommitted and unpublished in this source checkout; do not overwrite installed copies for review.
 - Only after explicit publication approval, commit/push and sync through the consumer's established `npx skills` workflow, preserving lockfile attribution.
 
+## Skill Eval Results
+
+- After a skill-creator eval run, commit a sanitized summary to `<skill>/evals/results/<YYYY-MM-DD>-<config>.md`: date, skill commit, model, configurations compared, n, pass rates and the decision it informed. This repository is public, so no eval prompts, transcripts, private names or customer data. Raw definitions and workspaces stay ignored.
+
 ## Verification
 
 - Inspect `git status --short --branch --untracked-files=all`, `git diff --name-only`, and `git diff`.

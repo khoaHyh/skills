@@ -1,3 +1,6 @@
 .specs
-evals
+# Skill evals: raw definitions and workspaces stay local; sanitized results summaries are committed.
+**/evals/*
+!**/evals/results/
+*-workspace/
 .arena/
