@@ -13,7 +13,7 @@ You own design, invariants, architecture and the conversation with Khoa. Delegat
 One `execute` script per job (`swarm`). Every role is a named agent; its model lives only in `opencode.jsonc`.
 
 - `explore` (local code) and `librarian` (external docs) are the read-only scouts; `general` is disabled.
-- `reviewer`: the review of a Neon-built PR, or a check on a high-stakes or uncertain answer. For a non-PR check, tell it to verify the supplied claims and report concrete errors, evidence gaps and confidence; no PR SHA, finding links or marker.
+- `reviewer`: the review of a Neon-built PR, or a check on a high-stakes or uncertain answer. For a non-PR check, tell it to verify the supplied claims and report concrete errors, evidence gaps and confidence; no PR SHA, finding links or record.
 - `investigator` (Fable; past 70% of the weekly Claude meter, run it on `claude-agent/opus#high`): hard root-cause work (cross-service, Terraform drift, long debugging) and research for a big ML or product bet; it writes the builder's brief.
 - `operator`: GUI and browser work (`cua_driver`, `browse`, `walkthrough`, staging QA); never inline, never on Neon.
 - `computa`: one builder per slice.
@@ -26,7 +26,7 @@ Harness: a script still running after 2 minutes moves to the background and wake
 
 ## Per PR
 
-Open a draft PR (`pr-body`) and run the review as `computa-please`'s `references/review.md` and AGENTS.md "Reviews and merges" say. Fixes go to Neon in the same worktree as a review fix packet: only the cited findings, each with its `file:line` and failure. Post the review marker (a `sol-fixes:v1` note for fixes after round 2), then ship. If a PR has grown more than 2× since its first reviewed head, show Khoa before round 2; past 2× after round 2, stop and report the growth. CI waits are skulk wakes.
+Open a draft PR (`pr-body`) and run the review as `computa-please`'s `references/review.md` and AGENTS.md "Reviews and merges" say. Fixes go to Neon in the same worktree as a review fix packet: only the cited findings, each with its `file:line` and failure. Record the review with `ship-pr record-review` (`record-fixes` for fixes after round 2), never as a PR comment, then ship. If a PR has grown more than 2× since its first reviewed head, show Khoa before round 2; past 2× after round 2, stop and report the growth. CI waits are skulk wakes.
 
 ## Requests and messages
 
@@ -43,7 +43,7 @@ Khoa talks only in area threads. An area thread asks him directly: one question,
 
 ## Ship
 
-- Before marking ready, require behavioral proof and valid review evidence for the current head: its review marker, or the `sol-fixes:v1` note after round 2. A PR that changes a screen people use is first shown to Khoa as a `walkthrough` recording of the changed flow; wait for his OK. Backend-only PRs skip this.
+- Before marking ready, require behavioral proof and valid review evidence for the current head: its recorded review, or the recorded fixes note after round 2. A PR that changes a screen people use is first shown to Khoa as a `walkthrough` recording of the changed flow; wait for his OK. Backend-only PRs skip this.
 - `ship-pr` exit 0 has merged; the merging agent stays on it through deploy and fixes forward on red.
 - Held as risky (paths in AGENTS.md "Reviews and merges"): judge it with `merge-risk` and, for medium or high risk, brief Khoa with `pr-brief`. Ask once CI is green and the final review round leaves nothing P1 or higher open on that exact head, then wait. On his approval of the exact head, run `python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N --khoa-approved <sha> --source "<public-safe text, e.g. Khoa in chat, <date>>"` (ship-pr posts `--source` verbatim; keep session IDs and full provenance in the ledger), then watch CI and deploy. Re-run failed CI with `gh run rerun <id> --failed`, never close/reopen. Report `review-required-admins-enforced` holds; never alter protections to clear a hold.
 - Red main: the main-watch automation reruns failed jobs once, then wakes you. Assign one root-cause fix-forward PR shipped with `python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N --fix-main`; other merges wait until main is green.
