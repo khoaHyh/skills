@@ -1,19 +1,30 @@
-# Neon packet template
+# Neon packets and runs
 
-Neon edits files and runs commands inside agy's terminal sandbox: tests, builds, linters, and package scripts in its worktree, with no network and no reads outside the worktree. It can't push, use `gh`, merge, or commit; `neon --test <final gates>` runs the repo's final gates once after it, and `--commit` commits after that. In platform the gates are `pnpm run --silent knip && NODE_OPTIONS=--max-old-space-size=4096 pnpm build:pr-ready --until=routes && NODE_OPTIONS=--max-old-space-size=4096 pnpm verify:pr --prebuilt --checks=typecheck` (Knip before the build; built output skews it). It also has no Docker, no database or other services, and no git (a linked worktree's git metadata sits outside the sandbox). Headless runs auto-deny any command outside the sandbox and can end the run with no edits. So the packet's proof must run without those (unit tests, typecheck, lint), and must tell Neon not to run Docker, database-backed suites or git; you run those outside Neon. Install dependencies in the worktree before launch. Keep each packet to one slice.
+Read this before writing a Neon packet or launching a build; conducta and computa both follow it.
+
+## Sandbox
+
+Neon edits files and runs tests, builds, linters and package scripts inside agy's sandbox, in its worktree only: no network, git, Docker, database or other services, push, `gh`, commit, or reads outside the worktree (a linked worktree's git metadata sits outside it). Headless runs auto-deny anything else and can end with no edits, so the packet's proof avoids those and tells Neon not to run them; you run them. Install dependencies before launch. One slice per packet; keep money, auth, migration and CI changes out unless the slice is exactly that.
+
+`neon --test '<final gates>'` runs the repo's final gates once after Neon; Neon doesn't run them. Platform gates: `pnpm run --silent knip && NODE_OPTIONS=--max-old-space-size=4096 pnpm build:pr-ready --until=routes && NODE_OPTIONS=--max-old-space-size=4096 pnpm verify:pr --prebuilt --checks=typecheck` (Knip first; built output skews it).
+
+## Packet
+
+State the outcome, the invariants, the files (absolute under the checkout), repo skill paths, and the behavioral assertion with its focused test. Tell Neon to stop and report after 3 failed attempts at that test. Every packet ends with this line, which `neon` parses into the receipt:
 
 ```text
-Outcome: <the one change, in plain words, and why>
-Design and invariants: <what must stay true; the seam to change; what not to touch>
-Files: <paths to change or read first, absolute under the checkout>
-Repo skills to read and follow: <.agents/skills/<name>/SKILL.md paths, e.g. the matching verify-* or web-first-design; or none>
-Constraints: smallest durable change; root cause, not a band-aid; no personal tooling in team repos; keep money, auth, migration, and CI changes out unless this slice is exactly that.
-Proof: <the behavioral assertion that counts; the focused test that fails without the change>. Run that test while you work and fix failures for at most 3 attempts, so a stuck build reports back instead of looping; if it still fails, stop and report. Don't run the final gates; `neon --test` runs them once after you.
 Finish: end your final message with "TESTS: <exact command> -> pass|fail".
 ```
 
-**Review fix packets** carry Sol's P0/P1 must-fix items and any P2/P3 you judge worth fixing: for each, the `file:line`, the concrete failure, and "fix only this, in the smallest way; add at most one focused test; touch nothing else". Never send nice-to-haves unless Khoa or you picked one. Reject a fix diff much larger than its finding.
+Neon sees only skills passed with `--skill <name>` (one flag each) and can't read outside its worktree: name repo `.agents/skills/<name>/SKILL.md` paths, and paste a matched `~/dev/taste/<slug>` canvas's `:root` values, header rules and the pieces' CSS into the packet. Nothing Neon writes into a repo, PR body or comment carries local paths, session IDs or personal-tool names.
 
-Never put local filesystem paths, scratch paths, session IDs or personal-tool names in anything Neon writes into the repo, a PR body or a comment.
+**Review fix packets** carry only the cited findings, each with its `file:line` and concrete failure. Never send nice-to-haves unless Khoa or the conductor picked one.
 
-Pass each installed skill the change needs with its own `--skill <name>`: Neon sees no skills otherwise. For UI, that means the design and taste skills it needs, and, when matching a reference, its `~/dev/taste/<slug>` canvas pasted into the packet (its `:root` values, header rules and the pieces' CSS), since Neon can't read it there; for proof, the repo's `verify-*` skill path above. A PR that changes a screen people use needs a `walkthrough` recording shown to Khoa before ready; you make it after the build, not Neon. The same goes for the PR brief: before you show Khoa a PR, judge it with `merge-risk`, and for medium or high risk show it with `pr-brief`.
+## Launch and receipts
+
+- Default: `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --heartbeat [--skill <name>]... --test '<final gates>' --commit '<msg>'`. `--commit` runs `git add -A`: use it only when every staged and unstaged change belongs to the task.
+- `neon` forwards no time budget, neither timeout defaults on, and a heartbeat can keep a stalled run alive. When a budget is needed, run `python3 -I ~/.config/opencode/scripts/computa-agy.py` from the checkout root with the packet on stdin and `--deadline-seconds` and/or `--stall-seconds`.
+- In a foreground child shell, keep `--heartbeat` and stderr visible (don't redirect): the quiet watchdog kills a command silent for 10 minutes. Final gates log quietly, so when they may run that long, use a native background shell (`background: true`); Code Mode's `tools.shell` has no background option, so in Code Mode run that `neon` call from the owning primary, not a child.
+- After any stop, confirm `agy` exited, then reconcile `HEAD`, index and the full diff; a receipt is not proof of edits. Use the receipt's status and test result, not exit 1 alone, to tell a blocked build from failed gates or commit.
+- Don't relaunch a `blocked` or `fallback` run without new evidence. After `fallback (quota)` (exit 75), start no more builds until the Antigravity allowance resets.
+- The receipt's log path stays in private records, never on GitHub.

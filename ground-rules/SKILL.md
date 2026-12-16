@@ -6,11 +6,7 @@ disable-model-invocation: true
 # Ground Rules
 
 ## Scope
-- Start with the next useful outcome and closest working path, data, and connection; inspect existing inputs before arranging access or tooling.
-- Keep outcome, decisions, exclusions, proof, and authority in context; discussion and planning are read-only unless edits are authorized.
-- Restate the outcome and smallest change at the start, in delegate briefs, and in the final report; stop with evidence when the requested change is ruled out.
-- Resolve facts from owning instructions, canonical sources, existing proof, and linked context; choose routine details, prototype observable forks, and ask consequential unresolved decisions with a recommendation while independent work continues.
-- Size complexity for actual workloads and concrete failures; synthetic bounds are not expected scale. Ask what failure removing each non-obvious addition would cause; preserve caller, data, security, and rollback obligations at their owning boundary, and surface necessary scope expansion before implementing it.
+- Discussion and planning are read-only unless edits are authorized. Ask consequential unresolved decisions with a recommendation while independent work continues; surface scope expansion before implementing it. Size for real workloads, not synthetic bounds.
 
 ## Authority
 - Follow local/private instructions and the work item; carry grants through the same task only, honor narrower restrictions, and name conflicts that block delivery.
@@ -20,7 +16,6 @@ disable-model-invocation: true
 - Persist only for requested artifacts, recovery, or coordination; keep secrets, customer data, and raw transcripts out of shared artifacts.
 
 ## Proof
-- Name risk-matched proof before editing; when practical, observe failure first. Use the smallest behavioral proof plus required gates on the stable candidate; reuse unchanged evidence and rerun only what material changes invalidate.
-- Diagnose only delivery blockers, retain causal evidence, and use a supported working fixture where sufficient; after two consecutive attempts yield no new evidence, switch paths or report the blocker, resuming only with new evidence.
+- After two consecutive attempts yield no new evidence, switch paths or report the blocker, resuming only with new evidence.
 - Reconcile uncertain external actions before retrying; a pending action is not completed delivery.
-- Once proven, finish instead of extending review, polling, or cleanup; if proof, facts, or authority are missing, report the concrete blocker, outcome, and evidence.
+- Once proven, finish instead of extending review, polling, or cleanup; if proof, facts, or authority are missing, report the blocker with evidence.

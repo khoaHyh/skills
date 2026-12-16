@@ -9,8 +9,7 @@ First ask whether the call is hard or hard to reverse. If not, decide directly. 
 | Decision class | Arena | Writers | Judge |
 | --- | --- | --- | --- |
 | Neither hard nor hard to reverse | None — decide directly, or prototype when a run can answer the fork | — | — |
-| Hard or hard to reverse (architecture, module seam, or pattern) | Yes | Claude Fable High, Claude Opus High | GPT 6.2 Sol Max |
-| Hard or hard to reverse, and high-stakes (money, auth, stored data, wire formats, cross-service seams, or explicit user request) | Yes | Claude Fable XHigh, Claude Opus High | GPT 6.3 Astra XHigh |
+| Hard or hard to reverse (architecture, module seam, pattern; including high-stakes: money, auth, stored data, wire formats, cross-service seams) | Yes | Claude Fable High, Claude Opus High | Gemini 4 Neon High |
 
 - **Judge independence:** the judge must come from a different model family than both writers.
 - **Claude weekly meter:** stop starting new Fable work once the weekly Claude meter passes 70% used, because Fable draws from the same weekly pool faster and Opus needs the rest to keep every thread running until reset. Past 70%, use Claude Opus High in Fable's seat.
@@ -78,4 +77,4 @@ During implementation, the same workaround in unrelated places, escape hatches n
 
 ## Routing
 
-Invoke `architect` and `judge` with explicit subagent model overrides: `claude-agent/opus#high`, `claude-agent/fable#high`, `claude-agent/fable#xhigh`, `openai/gpt-6.2-sol#max`, `openai/gpt-6.3-astra#xhigh`.
+`architect` uses its configured model; the second writer is `architect` on `claude-agent/fable#high` (never above high). Both writers are Claude, so the judge must be Neon: put the criteria, the blind candidates and the body of `~/.config/opencode/agents/judge.md` in a scratch git repo and run `python3 -I ~/.config/opencode/scripts/neon <scratch> <packet> --heartbeat` with a packet asking for the verdict in `VERDICT.md` and no other edits. The `judge` agent (Claude) may judge only when no writer is Claude. Past 70% of the weekly Claude meter, the Fable writer seat moves to Opus High (above).

@@ -1,55 +1,40 @@
 ---
 name: computa-please
-description: "Builder procedure: deliver the accepted outcome with the smallest durable change, a Sol review, proportionate proof, and a ship-pr merge followed through deploy."
+description: "Builder rules: deliver the accepted outcome with the smallest durable change, a cross-family review, proof, and a ship-pr merge followed through deploy."
 disable-model-invocation: true
 ---
 
 # Computa Please
 
-Follow `ground-rules` for scope, authority, and proof. This skill owns the builder's steps.
+For PR work, also read `~/.config/opencode/AGENTS.md` → "Reviews and merges"; it holds the review cap, the risky paths and the merge rules.
 
 ## Build
 
-- Work in a task worktree (`worktrees`); stage only task-owned changes. A clear request needs no interview or spec.
-- Neon builds: run `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --heartbeat --test '<final gates>' --commit '<msg>'` with a packet from conducta's [neon-packet template](../conducta/references/neon-packet.md), then reconcile `HEAD`, index, and full diff yourself. A receipt is not proof of edits.
-- Fix root causes at their owning layer with evidence. A temporary unblock ships only as its own labeled change linking the real fix.
-- Before building auth, testing, CI, or integration machinery, check the vendor's current documented path with `find-docs`.
-- Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos. The repo's own skills, AGENTS.md, lint, CI and tests follow the normal process.
-- Compute: run bounded builds and tests under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` (shell timeout ≥ 50 min, past its 45-minute slot wait), and long secret-free suites on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. To wait on CI or a timer, schedule `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
-- Shell: Write shell commands OpenCode's scanner can parse: balanced quotes, no trailing backslash. An unparseable command is denied at once ("rewrite it"); rewrite it, or put the logic in a script file and run that.
-
-**Pick skills before building.** Scan your installed skills and the repo's own `.agents/skills/`, and use the ones this change needs: for UI, the design and taste skills, plus a matched reference's `~/dev/taste/<slug>` canvas; for proof, the repo's matching `verify-*` skill. Neon sees no skills on its own: pass each installed skill with its own `--skill <name>` and name repo skill paths in the packet, as the template says.
-
-Also route when it changes the approach: `diagnosing-bugs` (unclear bug, failed fix), `codebase-design` and [design](references/design.md) (expensive seam or pattern decisions), `statechart` (flows, retries, lifecycles), `simplify` (delete concepts, or prune a finished diff to scope), `emil-design-eng` / `mobile-native` / `animate-expo` (UI and motion), `review-remediation` (existing feedback), `gh-stack` (dependent PRs).
+- Work in a task worktree (`worktrees`). Stage only task-owned changes; `neon --commit` runs `git add -A`, so use it only when every staged and unstaged change belongs to the task. A clear request needs no interview or spec.
+- Neon builds: before writing a packet, read and apply [neon-packet](../conducta/references/neon-packet.md) (`~/.agents/skills/conducta/references/neon-packet.md`): sandbox limits, skill handoff, Platform gates, the final `TESTS:` line, launch budgets, liveness and receipts. Run `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --heartbeat [--skill <name>]... --test '<final gates>' --commit '<msg>'`, then reconcile `HEAD`, index and the full diff yourself.
+- A temporary unblock ships only as its own labeled change linking the real fix.
+- Before building auth, testing, CI or integration machinery, check the vendor's current documented path (`find-docs`).
+- Never add the owner's personal harness (factory tooling, ledger, personal agents or skills) to team repos; their own skills, AGENTS.md, lint, CI and tests follow the normal process.
+- Compute: bounded builds and tests run under `python3 -I ~/.config/opencode/scripts/cpu-share.py -- <cmd>` with a shell timeout of at least 50 minutes (its slot wait is 45); long secret-free suites run on the VM via `~/dev/macOS-dots/opencode/scripts/vm-run`. Wait on CI or timers with `skulk when pr-checks|gh-run … --every 60s --no-check` and end the turn; never sleep-poll.
+- Shell commands must parse for OpenCode's scanner (balanced quotes, no trailing backslash); an unparseable one is denied at once, so rewrite it or use a script file.
+- For proof, follow the repo's `verify-*` skill. For expensive seam or pattern decisions, see [design](references/design.md).
 
 ## Prove
 
-Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR (via the repo's `verify-*` skill when there is one). Reuse CI instead of re-running suites locally; add a test only for a meaningful gap, and a regression test must fail without the fix. For a straightforward bug: reproduce it, fix it, recheck the original failing path.
+Proof is the exact-head CI result plus the one behavioral assertion that matters, cited once in the PR. Reuse CI rather than re-running suites locally.
 
-## Sol review (before ready, at most 2 rounds)
+## Review
 
-Every PR gets one, run exactly as [references/sol-review.md](references/sol-review.md) says. Hard cap: 2 Sol rounds per PR: no third round, no confirmation pass, and never ask Khoa for one.
-
-Think critically about each finding: always fix P0 and P1; fix P2/P3 only when worth it, noting why in one line when you don't. Fixes follow the template's review fix packet: only the cited `file:line`, smallest way, at most one focused test per finding, nothing else. Never send nice-to-haves unless Khoa or the conductor picks one. If the PR has grown more than 2× since its first reviewed head, show the conductor the growth before round 2; past 2× at any point, including after round 2, stop and report the growth.
-
-Post one PR comment per reviewed head in the reference's format (`round`, highest open severity). After the final round (round 2, or round 1 if clean), `ship-pr` merges unless an open finding on the exact head is P1 or higher. Fixes pushed after round 2 get the reference's `sol-fixes:v1` note, not another review. Report code lines and test lines separately in receipts and the PR body.
-
-Never put local filesystem paths, scratch paths, session IDs or personal-tool names in a PR body or comment. Evidence goes on GitHub itself: attach screenshots and short clips with `gh pr comment <N> --attach <file>` (gh 2.99+), or link a CI artifact. If it can't be uploaded, describe what was shown in one line and leave the path out.
+Run it as [references/review.md](references/review.md) says. Always fix P0/P1; note in one line why you skip any P2/P3; never send nice-to-haves unless Khoa or the conductor picks one. Fix only the cited findings. If the PR has grown more than 2× since its first reviewed head, show the conductor before round 2; past 2× at any point, including after round 2, stop and report the growth. Post one comment per reviewed head in the reference's format; for fixes pushed after round 2, post its `sol-fixes:v1` note instead of another review.
 
 ## Ship
 
-New PRs start as drafts, with the body from `pr-body` against the final diff. A PR that changes a screen people use gets a short recording of the changed flow (`walkthrough`) before ready; hand it to the conductor and mark ready only after Khoa's OK (backend-only PRs skip this). When proof and the Sol review are done, mark the PR ready and run:
+Only a persistent session ships (primary or `subagent` tool). A Code Mode `agent()` child closes when it returns, so it stops at the build receipt, checkout, head and proof and leaves the rest to its conductor.
 
-```sh
-python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N
-```
+PRs start as drafts with a `pr-body` body. A PR that changes a screen people use gets a `walkthrough` recording of the changed flow; hand it to the conductor and mark ready only after Khoa's OK (backend-only skips this). Before marking ready, require behavioral proof and valid review evidence for the current head (its marker, or the `sol-fixes:v1` note after round 2). Then mark ready and run `python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N`; it prints `result`, `reason` and `detail`:
 
-| Exit | Meaning | Do |
-| --- | --- | --- |
-| 0 `merged` | Merged at the exact head | Follow it through deploy (below). |
-| 3 `wait` | CI pending, branch just updated from main, or main red | Schedule a skulk wake on the PR checks and rerun. |
-| 2 `held` | `risky`, `ci-red`, `no-sol-review`, `conflict`, `review-required-admins-enforced`, … | Fix what's yours (red CI, conflict, missing review, `sol-p1-open`). For `approved-head-behind`, don't update the branch; re-run failed jobs with `gh run rerun <id> --failed`, never close/reopen. Report `risky` and admin-enforced holds to the conductor, who judges them with `merge-risk` and briefs Khoa with `pr-brief` for medium or high risk. |
+- Exit 0 `merged`: follow it through deploy.
+- Exit 3 `wait`: schedule a skulk wake on the checks and rerun; for `wait/main-red`, wait on default-branch recovery, not the PR checks. Outside OpenCode, use native CI waits or hand off to the conductor.
+- Exit 2 `held`: fix what's yours (red CI, conflict, missing review, `sol-p1-open`). For `approved-head-behind`, don't update the branch; `gh run rerun <id> --failed`, never close/reopen. Report `risky` and `review-required-admins-enforced` holds to the conductor; never alter protections to clear a hold.
 
-Merge only through `ship-pr`; never `gh pr merge` by hand, never force-push, never push to main. Risky paths (including Terraform and IaC) always wait for Khoa's exact-head approval.
-
-**After merge, stay on it.** Watch the merge commit with `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a fix-forward PR with the root-cause fix, ship it with `--fix-main`, and tell the conductor. Report the PR, merge SHA, and deploy result when done. When the change has a measurable before and after (speed, counts, cost, lines), add a `data-share` card to the PR or report.
+After merge, run `python3 -I ~/.config/opencode/scripts/ship-pr.py watch OWNER/REPO <merge-sha>` on skulk wakes until every run, including the deploy (Platform: `Deploy: Production` follows `CI`), is green. On red, open a root-cause fix-forward PR, ship it with `python3 -I ~/.config/opencode/scripts/ship-pr.py OWNER/REPO#N --fix-main`, and tell the conductor. Report the PR, merge SHA and deploy result; log pointers stay in private receipts.
