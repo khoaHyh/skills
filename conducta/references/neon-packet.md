@@ -22,7 +22,7 @@ Neon sees only skills passed with `--skill <name>` (one flag each) and can't rea
 
 ## Launch and receipts
 
-- Default: `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --heartbeat [--skill <name>]... --test '<final gates>' --commit '<msg>'`. `--commit` runs `git add -A`: use it only when every staged and unstaged change belongs to the task.
+- Default: `python3 -I ~/.config/opencode/scripts/neon <worktree> <packet> --heartbeat [--skill <name>]... --test '<final gates>' --commit '<msg>'`. `--commit` runs `git add -A`: use it only when every staged and unstaged change belongs to the task. `--model gemini-4-neon-xhigh` is for investigations only; builds use the default high.
 - `neon` forwards no time budget, neither timeout defaults on, and a heartbeat can keep a stalled run alive. When a budget is needed, run `python3 -I ~/.config/opencode/scripts/computa-agy.py` from the checkout root with the packet on stdin and `--deadline-seconds` and/or `--stall-seconds`.
 - In a foreground child shell, keep `--heartbeat` and stderr visible (don't redirect): the quiet watchdog kills a command silent for 10 minutes. Final gates log quietly, so when they may run that long, use a native background shell (`background: true`); Code Mode's `tools.shell` has no background option, so in Code Mode run that `neon` call from the owning primary, not a child.
 - After any stop, confirm `agy` exited, then reconcile `HEAD`, index and the full diff; a receipt is not proof of edits. Use the receipt's status and test result, not exit 1 alone, to tell a blocked build from failed gates or commit.
