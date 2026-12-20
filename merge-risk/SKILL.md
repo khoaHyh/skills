@@ -1,6 +1,6 @@
 ---
 name: "merge-risk"
-description: "Use when assessing the risk of merging a PR or generating an HTML batch merge-risk report for 1–10 PRs"
+description: "Rate how risky it is to merge a PR (low, medium or high, with the reasons), or build an HTML risk report for 1–10 PRs. Use before presenting a PR for approval, before merging, or when asked 'is this safe to merge', 'how risky is this PR', or to triage several open PRs."
 metadata:
   credits:
     skill: pr

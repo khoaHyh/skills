@@ -1,6 +1,6 @@
 ---
 name: observability-logging
-description: Design, add, or review production logs, traces, and metrics for operational questions, safe fields, and error ownership.
+description: Design, add, or review production logs, traces, and metrics for operational questions, safe fields, and error ownership. Use when adding logging or instrumentation, reviewing a change that logs or emits metrics, or after an incident the logs could not explain.
 ---
 
 # Observability Logging

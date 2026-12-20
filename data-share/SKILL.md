@@ -1,6 +1,6 @@
 ---
 name: data-share
-description: Turn a few numbers, before/after pairs, a list of wins or a comparison into a crisp monochrome-plus-accent share card, short MP4 video, GIF or standalone HTML embed for Slack and social.
+description: Turn a few numbers, before/after pairs, a list of wins or a comparison into a crisp monochrome-plus-accent share card, short MP4 video, GIF or standalone HTML embed for Slack and social. Use when shipped work has a measurable before and after worth sharing, or when asked for a share card, stats graphic or short results clip.
 ---
 
 # Data share
