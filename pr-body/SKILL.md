@@ -1,6 +1,6 @@
 ---
 name: pr-body
-description: Write or edit a pull request body: why, what changed (diagrams, snippets, before/after tables), code and test line counts, optional demos. Use when opening a PR, marking one ready, or when its description is missing or stale.
+description: Use when writing or editing a pull request body.
 ---
 
 ## Why the change
