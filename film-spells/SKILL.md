@@ -1,5 +1,6 @@
 ---
 name: film-spells
+disable-model-invocation: true
 description: Book of spells for short-film craft, with the canonical terms directors, editors, animators and comedy writers use. Each spell gives the term, what it means, how to say it in a direction note, when to cast it and when not to, and a cut-out-puppet example. Use when directing, writing or critiquing a film, animation or comedy beat; when someone describes a film effect without its name ("the thing where the camera…"); or when a motion-film treatment lists the spells each beat casts.
 ---
 

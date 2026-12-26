@@ -1,5 +1,6 @@
 ---
 name: decide-via-cloudflare
+disable-model-invocation: true
 description: Call a decision model via an existing Executor Cloudflare MCP account in Code Mode for bounded classification and prioritization. Use when asked to run Clef-flash, Jev, or typed decision questions through cloudflare-mcp.
 ---
 

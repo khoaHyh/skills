@@ -1,5 +1,6 @@
 ---
 name: slack-sweep
+disable-model-invocation: true
 description: Sweep configured engineering Slack channels, including replies to old threads, and return prioritized asks with drafts. Use when asked to sweep Slack, find what needs a reply, or catch up on engineering channels. Read-only; never posts.
 ---
 

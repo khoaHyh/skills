@@ -1,5 +1,6 @@
 ---
 name: motion-film
+disable-model-invocation: true
 description: Direct a high-energy animated short from real material (a script, a chat channel, a repo, a launch) and render it as code. A ten-question director's grill, a story mined from the sources, game-feel motion, a beat-synced mix, shutter blur. Use when asked for a crazy, funny, hype, recap or launch video.
 ---
 
